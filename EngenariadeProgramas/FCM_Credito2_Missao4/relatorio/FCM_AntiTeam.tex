@@ -10,7 +10,12 @@
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{hyperref}
+\usepackage{xurl}
 \usepackage{listings}
+\usepackage{array}
+\input{dados_unificada.tex}
+\graphicspath{{figuras_unificada/}}
+\setlength{\emergencystretch}{2em}
 
 \geometry{left=2.5cm, right=2.5cm, top=3cm, bottom=3cm}
 
@@ -49,7 +54,7 @@ Missão 4 -- Loop Unrolling (Força Bruta)\\
 \small Luiz Carlos dos Santos Ferreira Sacramento -- 071820393\\
 \small Auditoria cruzada: Equipe 2 -- Pixely\\
 \small Universidade do Estado da Bahia (UNEB) -- DCET I}
-\date{29 de outubro de 2026}
+\date{4 de novembro de 2026}
 \begin{document}
 \maketitle
 
@@ -63,8 +68,8 @@ conforme o mapa cirúrgico da disciplina \cite{missao,template}.
 O ponto de partida é o código oficial do professor \cite{base}. O objetivo
 é verificar se a mudança na organização desses laços preserva os resultados
 e altera o tempo de processamento. A comparação usa as mesmas entradas,
-parâmetros e inicialização nas duas versões. O trabalho também apresenta a
-integração do FCM Puro ao notebook experimentador utilizado em sala.
+parâmetros e inicialização nas duas versões. Os resultados principais provêm
+exclusivamente da campanha unificada de três imagens, identificada como U.
 
 \subsection{Como o FCM representa os grupos}
 No K-Means, cada pixel pertence a um único grupo. No FCM, um mesmo pixel pode
@@ -166,251 +171,350 @@ soma_quadrados += diff * diff
 \end{lstlisting}
 \end{minipage}
 
-\subsection{Validação funcional}
-Os \textbf{12 testes} foram aprovados: cinco verificam equivalência e estrutura
-do núcleo, quatro verificam as fontes de imagem e três auditam os resultados
-estatísticos. A comparação estrutural exige exatamente a expansão dos três
-laços RGB. Nos casos funcionais, verificam-se centroides, matriz $U$,
-trajetória de convergência, finitude dos valores, soma das pertinências e
-preservação da entrada.
 
-Na demonstração com a fonte I1, $n=1024$, $K=3$ e seed 42, as duas versões
-executaram 12 iterações e terminaram com $\Delta U\approx0{,}008026$.
-As maiores diferenças entre centroides e entre pertinências foram zero.
-Essa execução é funcional, realizada fora da coleta de tempos.
-Por exemplo, um pixel da demonstração teve pertinências aproximadas
-$[0{,}482;\,0{,}033;\,0{,}485]$: ele é quase igualmente associado aos grupos
-0 e 2, informação que uma única classificação rígida esconderia.
+\subsection{Validação funcional e da bancada}
+Os \textbf{18 testes} foram aprovados: cinco verificam o núcleo e sua
+estrutura, quatro verificam as fontes, três auditam os dados históricos e
+seis verificam as novas regras da bancada. Estas últimas abrangem
+integridade, estabilidade, bloqueio do ajuste, condicionamento e liberação
+do resultado após o cronômetro. A auditoria da campanha U também recalcula
+estatísticas, previsões, resíduos, superfície e comparações dos arquivos salvos.
 
-As singularidades herdadas não foram corrigidas: o código pode dividir por
-zero quando uma distância nula ocorre em um centroide posterior e pode
-encerrar a verificação da variação de $U$ de forma incompleta nesse caso.
-Os testes reproduzem essas limitações nas duas versões; elas não resultam
-do Unrolling.
+Nas execuções adicionais de convergência da campanha U, os 45 casos
+apresentaram igualdade exata entre versões para centroides, matriz $U$ e
+trajetória de parada, com seed 42. Todos convergiram. Esse rastreamento foi
+feito fora da coleta: o número de iterações não foi instrumentado dentro de
+cada uma das 2.700 chamadas cronometradas.
 
-\subsection{Exemplo visual da segmentação}
-Para visualizar o resultado, cada pixel recebe a cor do centroide cujo grau
-de pertinência é maior ($\arg\max U$). Essa reconstrução é feita depois do
-FCM, fora do cronômetro, e não modifica o núcleo. A Figura~\ref{fig:segmentacao}
-reutiliza uma saída salva do notebook Puro. O exemplo ajuda a interpretar
-os grupos, mas não é uma avaliação da qualidade da segmentação.
+As singularidades herdadas permanecem: uma distância nula em centroide
+posterior pode causar divisão por zero, e o tratamento singular pode
+ignorar a variação real de $U$. Os testes reproduzem essas limitações em
+ambas as versões; elas não foram corrigidas somente na variante.
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.88\linewidth]{exemplo_segmentacao.png}
-\caption{Fonte I1, $32\times32$ pixels e $K=3$: entrada e segmentação pelo FCM
-Puro, extraídas da coleta N. A baixa resolução faz parte da malha experimental.}
-\label{fig:segmentacao}
+\includegraphics[width=0.28\linewidth]{i1_entrada32.png}\hspace{1em}
+\includegraphics[width=0.28\linewidth]{i1_baseline_segmentada32_k3.png}
+\caption{Campanha U, I1: entrada de $32\times32$ pixels (esquerda) e
+segmentação Puro com $K=3$ (direita). A cor de cada pixel é a do centroide
+com maior pertinência. A reconstrução é externa ao timer e não constitui
+uma avaliação da qualidade da segmentação.}\label{fig:segmentacao}
 \end{figure}
 
 \section{Metodologia Experimental e Estabilidade}
-\subsection{Entradas e parâmetros}
-As fontes são I1: \texttt{images.jpeg}, I2: \texttt{images (1).jpeg} e
-I3: \texttt{images (2).jpeg}, com dimensões originais $480\times640$,
-$597\times335$ e $385\times519$, respectivamente.
-Cada fonte foi convertida para RGB e redimensionada com LANCZOS para lados
-16, 24, 32, 48 e 64. Logo,
-$n\in\{256,576,1024,2304,4096\}$, com $K\in\{2,3,4\}$.
-Os redimensionamentos são entradas derivadas, não novas fontes independentes.
-O formato quadrado altera as proporções; o interesse é controlar o tamanho
-computacional, não preservar a aparência da imagem original.
+\subsection{Entradas e protocolo único}
+A evidência experimental principal é a campanha
+\texttt{coleta\_unificada\_20261104\_v2}, denominada \textbf{U}.
+As fontes originais são I1: \texttt{images.jpeg} ($480\times640$),
+I2: \texttt{images (1).jpeg} ($597\times335$) e
+I3: \texttt{images (2).jpeg} ($385\times519$).
+Seus arquivos e SHA-256 foram preservados. As versões previamente
+modificadas para $512\times512$ não foram utilizadas.
+Cada original é convertido para RGB e redimensionado diretamente com
+LANCZOS para lados 16, 24, 32, 48 e 64, resultando em
+$n\in\{256,576,1024,2304,4096\}$ e $K\in\{2,3,4\}$.
+Os quadrados são entradas derivadas, não novas fontes independentes.
+Uma padronização intermediária acrescentaria reamostragem ou recorte,
+alterando pixels e possivelmente a convergência, sem necessidade para
+controlar $n$.
 
 Usaram-se $m=2$, $\epsilon=0{,}01$, máximo de 100 iterações, seed 42 e
-$R=30$ repetições por caso, conforme o template. Reaplicar a mesma seed
-controla a inicialização na comparação; não representa um estudo de
-sensibilidade a diferentes sementes.
+$R=30$. A campanha contém
+$3\times2\times5\times3\times30=\mathbf{2.700}$ tempos, distribuídos em
+\textbf{90 séries} e \textbf{45 pares} Puro/Unrolling.
+A mesma lista RGB é usada pelas duas versões, com uma chamada de aquecimento
+por caso e versão. Em 15 repetições o Puro executa primeiro; nas outras 15,
+a variante executa primeiro. A seed é reaplicada antes de cada chamada;
+portanto, as repetições estudam repetibilidade temporal da mesma
+inicialização, e não sensibilidade a diferentes sementes.
 
-\subsection{Duas coletas identificadas}
-\begin{itemize}
-\item \textbf{C -- comparação da Missão 4:} fontes I1 e I2, baseline e
-Unrolling; $2\times5\times3\times2\times30=1.800$ tempos.
-A ordem das duas versões alterna entre repetições, e cada caso tem aquecimento.
-O GC padrão do Python foi mantido. Resultado: \textbf{58/60 séries homologadas}.
-\item \textbf{N -- notebook FCM Puro:} fontes I1, I2 e I3, apenas baseline;
-$3\times5\times3\times30=1.350$ tempos.
-Antes de cada medição, as saídas anteriores são liberadas, executa-se
-\texttt{gc.collect()} e a seed é reaplicada; o GC automático continua ativo
-durante o FCM. Resultado: \textbf{45/45 séries homologadas}.
-\end{itemize}
+\subsection{Intervalo cronometrado e ambiente}
+O \texttt{perf\_counter()} envolve o FCM completo: inicialização de $U$,
+centroides, distâncias, pertinências e parada. As alocações próprias do FCM
+e o GC automático permanecem incluídos. Antes do timer executam-se a
+preparação da memória, \texttt{gc.collect()} e a reposição da seed.
+O frame da medição não contém resultado anterior; o resultado atual só é
+liberado após $t_1$. Assim, sua substituição não provoca liberação de
+objetos da chamada anterior dentro do intervalo atribuído à chamada atual.
+Leitura, RGB, redimensionamento, escrita, gráficos e diagnósticos ficam fora.
+As análises e visualizações começam após terminar todas as medições.
 
-A coleta C foi feita por \texttt{experimentador.py}. A coleta N foi executada
-no notebook integrado, em kernel Jupyter local utilizado pelo VS Code.
-Ambos derivam do experimentador do professor e mantêm
-\texttt{perf\_counter()}, filtragem P5--P95, estatísticas, ajuste e gráficos.
-O timer envolve a chamada completa do FCM, desde a inicialização de $U$
-até o retorno. Leitura, conversão para listas RGB, seed, aquecimento,
-exportação, impressões e gráficos ficam fora desse intervalo.
+A máquina registrada foi Apple M4, 16 GiB, macOS 27.0.1 e CPython 3.14.7.
+As dependências foram NumPy 2.5.4, SciPy 1.18.1, pandas 3.0.6,
+Matplotlib 3.11.2 e Pillow 12.3.0. Os metadados registram alimentação por
+bateria e consulta de estado térmico, mas não há controle térmico contínuo
+nem isolamento completo de processos. Não se presume portabilidade dos tempos.
 
-A máquina foi Apple M4, 16 GiB, macOS 27.0.1, CPython 3.14.7.
-As versões das dependências e os parâmetros estão nos arquivos de ambiente.
-Energia e isolamento de processos concorrentes não foram aferidos.
-A diferença de preparo entre C e N impede usar seus tempos como uma única
-comparação Puro versus Unrolling. A terceira fonte não foi medida com a variante.
+As coletas anteriores C (duas fontes, duas versões) e N (três fontes,
+somente Puro) foram preservadas como histórico da correção metodológica.
+Suas médias não entram nas tabelas, figuras ou ajustes deste relatório.
+Um piloto separado, com 180 tempos em $n=2304$, $K=2$, precedeu U; suas
+seis séries tiveram CV filtrado abaixo de 0,15. A periodicidade antiga de
+picos não reapareceu, embora tenham ocorrido picos isolados. Isso não
+estabelece retrospectivamente uma causa exclusiva para os picos históricos.
 
-\subsection{O que significa homologar uma série}
-Cada série reúne 30 tempos da mesma fonte, versão, $n$ e $K$.
-O filtro retém os valores entre os percentis 5 e 95, inclusive. Os tempos
-originais permanecem nos CSVs; o filtro não apaga medições.
+\subsection{Integridade e homologação}
+Cada série deve conter exatamente as repetições 0 a 29, tempos positivos e
+finitos, identidade única de fonte/versão/$n$/$K$ e ordem balanceada.
+Cobertura incompleta, duplicações ou tempos inválidos impedem a análise.
+O filtro fixo retém tempos entre P5 e P95, inclusive, sem alterar os dados
+brutos. Nesta campanha, cada série reteve 26 de 30 valores.
 Para os $r$ valores retidos, calculam-se
 \[
  \bar t=\frac{1}{r}\sum_{i=1}^{r}t_i,\qquad
- s=\sqrt{\frac{\sum_{i=1}^{r}(t_i-\bar t)^2}{r-1}},\qquad
- CV=\frac{s}{\bar t}.
+ s=\sqrt{\frac{\sum_{i=1}^{r}(t_i-\bar t)^2}{r-1}},\qquad CV=\frac{s}{\bar t}.
 \]
-O CV compara a dispersão com a média: por exemplo, $CV=0{,}02$ corresponde
-a um desvio de 2\% da média. A regra é estrita: $CV<0{,}15$;
-um valor igual a 0,15 reprovaria. Nestas coletas, 26 de 30 tempos foram
-retidos em cada série. A Tabela~\ref{tab:cv} resume casos e inclui as duas
-reprovações da comparação C; todas as combinações estão nos CSVs.
-\begin{table}[htbp]\centering\footnotesize
-\caption{Amostra de estabilidade. CVs reprovados em negrito.}
+O desvio é amostral. A aprovação exige \textbf{$CV<0{,}15$}; igualdade
+reprova. O CV bruto usa os 30 tempos; o filtrado usa somente o intervalo
+P5--P95. A Tabela~\ref{tab:cv} resume todas as malhas.
+
+\begin{table}[htbp]\centering\small
+\caption{Campanha U: estabilidade por fonte e versão. O máximo bruto e o
+máximo filtrado de uma mesma linha podem pertencer a configurações distintas.}
 \label{tab:cv}
-\begin{tabular}{@{}cclrrrrr@{}}\toprule
-Coleta & Fonte & Versão & $n$ & $K$ & Média (s) & Desvio (s) & CV\\\midrule
-C & 1 & Puro & 2304 & 2 & 0,028107 & 0,004703 & \textbf{0,167324} \\
-C & 1 & Unrolling & 2304 & 2 & 0,023680 & 0,000101 & 0,004251 \\
-C & 2 & Puro & 2304 & 2 & 0,026819 & 0,000152 & 0,005662 \\
-C & 2 & Unrolling & 2304 & 2 & 0,026567 & 0,005973 & \textbf{0,224842} \\
-N & 1 & Puro & 4096 & 4 & 0,266642 & 0,000664 & 0,002490 \\
-N & 2 & Puro & 4096 & 4 & 0,213413 & 0,000847 & 0,003970 \\
-N & 3 & Puro & 4096 & 4 & 0,204385 & 0,001735 & 0,008491 \\
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Fonte/versão & Homologadas & $CV_{filt.}$ máx. & $CV_{bruto}$ máx. & $I$\\\midrule
+\LinhasEstabilidade
 \bottomrule\end{tabular}
 \end{table}
 
-A falha da fonte I1 é do baseline, com $CV=0{,}167324$; a da fonte I2 é da
-variante, com $CV=0{,}224842$, ambas em $n=2304$, $K=2$.
-A causa dos picos de tempo não foi estabelecida. O maior CV da coleta N foi
-0,019384, mas essa aprovação não substitui as falhas de C, pois N não mediu
-Unrolling e usa outro preparo. A homologação integral da missão exige nova
-coleta válida sob condições equivalentes, preservando os tempos anteriores.
+O resultado foi \textbf{90/90 séries homologadas}, com CV filtrado máximo
+\textbf{\CVMaximo}. Três séries tiveram CV bruto acima do limite
+(Tabela~\ref{tab:bruto}), mas foram aprovadas pelo critério filtrado
+previamente definido. Não houve descarte adicional, mudança de limiar ou
+seleção da melhor tentativa. A aprovação significa estabilidade sob esse
+protocolo, não ausência de picos nos dados originais.
 
+\begin{table}[htbp]\centering\small
+\caption{Campanha U: séries com $CV_{bruto}\geq0{,}15$, todas homologadas
+pelo critério filtrado fixo.}\label{tab:bruto}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Fonte/versão & $n$ & $K$ & $CV_{bruto}$ & $CV_{filtrado}$\\\midrule
+\LinhasCVBruto
+\bottomrule\end{tabular}
+\end{table}
 
 \section{Resultados Empíricos (\texorpdfstring{$T_{exp}$}{Texp})}
-\subsection{FCM Puro: gráficos obrigatórios da bancada}
-A coleta N executou o FCM Puro sem a intervenção Loop Unrolling, com as
-três fontes de imagem, cinco tamanhos e $K\in\{2,3,4\}$, totalizando 45
-séries com $R=30$. Todas tiveram $CV<0{,}15$, com máximo de $0{,}019384$.
-A Figura~\ref{fig:baseline_graficos} apresenta os cortes $T\times n$ e
-$T\times K$ e a superfície de tempo para a fonte I1. Os gráficos correspondentes
-às fontes I2 e I3, os dados brutos e as tabelas completas estão disponíveis
-no repositório, em \texttt{resultados/fcm\_puro\_notebook/}.
-A coleta N foi realizada no notebook experimentador adaptado do material
-oficial, e não deve ser confundida com o protocolo comparativo C.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=0.96\linewidth]{fcm_puro_imagem_01_2d.png}\\[0.5em]
-\includegraphics[width=0.65\linewidth]{fcm_puro_imagem_01_3d.png}
-\caption{FCM Puro, fonte I1: cortes bidimensionais do tempo de execução e
-superfície $T_{exp}(n,K)$, obtidos na coleta N (homologada).}
-\label{fig:baseline_graficos}
-\end{figure}
-
-
-\subsection{Função de tempo ajustada}
-O modelo do template \cite{template} foi ajustado com \texttt{curve\_fit},
-separadamente para cada fonte e versão:
-\begin{equation}
- T_{exp}(n,K)=\alpha nK+\beta n+\gamma K+\delta.
+\subsection{Modelo oficial, coeficientes e qualidade}
+Preserva-se a família fornecida pelo professor \cite{template}:
+\begin{equation}\label{eq:modelo}
+ \widehat T(n,K)=\alpha nK+\beta n+\gamma K+\delta.
 \end{equation}
-Os coeficientes descrevem a relação observada entre entrada e tempo.
-O $R^2$ resume quanto o ajuste acompanha as médias medidas; ele não é uma
-medida de qualidade da segmentação. A Tabela~\ref{tab:modelos} apresenta os
-quatro ajustes da coleta C. O asterisco marca os que incluem série com CV
-reprovado e, portanto, são exploratórios.
-\begin{table}[htbp]\centering\footnotesize
-\caption{Coeficientes da coleta C e qualidade do ajuste.}
-\label{tab:modelos}
-\begin{tabular}{@{}lrrrrr@{}}\toprule
-Fonte/versão & $\alpha$ & $\beta$ & $\gamma$ & $\delta$ & $R^2$\\\midrule
-I1/Puro * & 2.6077e-05 & -4.1397e-05 & -5.2580e-03 & 9.9241e-03 & 0,9675 \\
-I1/Unrolling & 2.4243e-05 & -3.9302e-05 & -5.0301e-03 & 9.7181e-03 & 0,9676 \\
-I2/Puro & 2.2860e-05 & -3.5630e-05 & -2.5578e-03 & 2.9539e-03 & 0,9371 \\
-I2/Unrolling * & 2.0778e-05 & -3.2307e-05 & -2.4621e-03 & 2.9957e-03 & 0,9339 \\
+Cada ajuste usa exclusivamente as 15 médias homologadas de uma imagem e
+implementação. Se qualquer série reprovar, o ajuste oficial daquela malha
+é bloqueado integralmente. Não se excluem linhas para obter um modelo
+aparentemente aprovado. Os seis ajustes de U estão na Tabela~\ref{tab:modelos}.
+
+\begin{table}[htbp]\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Campanha U: seis modelos em segundos. Coeficientes arredondados
+para exibição; precisão completa nos JSONs. $E_{max}$ é o maior erro relativo
+absoluto sobre as 15 médias de calibração, em porcentagem.}\label{tab:modelos}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Fonte/versão & $\alpha$ & $\beta$ & $\gamma$ & $\delta$ & $R^2$ & $E_{max}$\\\midrule
+\LinhasModelos
 \bottomrule\end{tabular}
 \end{table}
 
-Para a variante na fonte I1, a equação obtida, em segundos, é:
-\[
- T_{exp}(n,K)=(2{,}424336\!\times\!10^{-5})nK
- -(3{,}930178\!\times\!10^{-5})n
- -(5{,}030144\!\times\!10^{-3})K+9{,}718082\!\times\!10^{-3}.
-\]
-As Figuras~\ref{fig:2d} e~\ref{fig:3d} mostram esse mesmo caso, cujas
-15 séries passaram no CV. Os cortes 2D permitem observar o efeito de variar
-$n$ com $K$ fixo e de variar $K$ com $n$ fixo. A superfície reúne as duas
-variáveis; a distância dos pontos à superfície mostra que o ajuste não
-reproduz exatamente todas as médias. Os PNGs são os originais da coleta.
+Para evitar que escalas distintas prejudiquem a resolução, usam-se mínimos
+quadrados por SVD na base centralizada $[xz,x,z,1]$, com
+$x=(n-\bar n)/s_n$ e $z=(K-\bar K)/s_K$; os coeficientes são transformados
+algebricamente de volta à Equação~\ref{eq:modelo}. A família do modelo não
+muda, e não são impostas restrições de positividade.
+A matriz original $[nK,n,K,1]$ tem posto 4 e número de condição
+$\kappa\approx43.438{,}19$; na base centralizada, $\kappa\approx1$.
+O condicionamento depende da parametrização: corrigir a escala não garante
+que a família escolhida represente bem os dados.
 
-Os coeficientes negativos não significam que existam etapas com tempo negativo:
-eles fazem parte de um ajuste conjunto na malha estudada. O modelo não deve
-ser extrapolado para tamanhos arbitrários. Além disso, o número efetivo de
-iterações $I$ varia com a entrada e a convergência, o que ajuda a explicar
-por que as médias não seguem uma função simples perfeitamente.
+\textbf{Os coeficientes $\beta$ e $\gamma$ permaneceram negativos nos seis
+ajustes, apesar de todas as séries terem sido homologadas.}
+Logo, seus sinais não podem ser atribuídos exclusivamente a CV alto.
+São componentes de uma superfície ajustada conjuntamente, não durações
+físicas independentes. Por exemplo, a inclinação em $n$ é $\alpha K+\beta$,
+e não $\beta$ isoladamente. Coeficientes negativos não autorizam
+interpretação de tempo físico negativo nem extrapolação da malha.
+
+Define-se resíduo $e_i=\bar t_i-\widehat T_i$ e erro relativo absoluto
+$E_i=|e_i|/\bar t_i$. Embora $R^2$ varie aproximadamente de 0,936 a 0,968,
+$E_{max}$ atinge \textbf{75,24\%}. O $R^2$ agrega desvios quadráticos e pode
+ocultar erros relativos grandes nos tempos menores. Homologação estatística,
+condicionamento numérico e adequação preditiva são avaliações distintas.
+Os resíduos não sustentam tratar o modelo como lei exata de tempo.
+A Figura~\ref{fig:residuos} mostra o caso I2/Puro.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{imagem_01_unrolling_relatorio_complexidade.png}
-\caption{Missão 4, fonte I1: tempo $\times n$ e tempo $\times K$. Linhas
-contínuas representam as médias medidas; tracejadas, o ajuste.}\label{fig:2d}
-\end{figure}
-\begin{figure}[htbp]\centering
-\includegraphics[width=0.82\linewidth]{imagem_01_unrolling_superficie_3d_foca.png}
-\caption{Missão 4, fonte I1: superfície ajustada e pontos experimentais.}
-\label{fig:3d}
+\includegraphics[width=0.95\linewidth]{i2_baseline_residuos.png}
+\caption{Campanha U, I2/Puro: resíduos em segundos e erros relativos
+com sinal. A estabilidade das séries não elimina o desvio estruturado entre
+médias e modelo.}\label{fig:residuos}
 \end{figure}
 
-\subsection{Comparação entre baseline e Unrolling}
-Para cada par medido sob o mesmo protocolo C, calcularam-se o quociente de
-médias e a redução percentual:
+O número de iterações $I$ e a estrutura $nK^2$ do núcleo não aparecem
+explicitamente no modelo oficial. Um diagnóstico complementar com termo
+$nK^2$, registrado separadamente, aumenta $R^2$ para cerca de 0,981 (I1),
+0,964 (I2) e 0,994 (I3). Ele acrescenta um parâmetro e é avaliado nos mesmos
+dados: a melhora dentro da amostra não prova superioridade preditiva.
+A Equação~\ref{eq:modelo} continua sendo o modelo principal.
+
+\subsection{Comparação quantitativa e convergência}
+Para cada configuração pareada, usam-se as médias filtradas:
 \[
  S=\frac{\bar t_{puro}}{\bar t_{unrolling}},\qquad
  \text{redução}=100\left(1-\frac{\bar t_{unrolling}}{\bar t_{puro}}\right).
 \]
-Quando $S>1$, a variante tem menor tempo médio. A Tabela~\ref{tab:ganho}
-resume somente os pares em que ambas as séries passaram no CV.
+A razão de médias não é a média das razões dos pares brutos; estes são
+preservados em CSV separado. A variante teve menor tempo médio nos
+\textbf{45/45 pares}, com redução de \textbf{9,03\% a 10,39\%} e
+$S$ de aproximadamente 1,0993 a 1,1159. Não houve perda de tempo médio
+na malha observada (Tabela~\ref{tab:ganhos}).
+
 \begin{table}[htbp]\centering\small
-\caption{Desempenho nos pares homologados da coleta C.}\label{tab:ganho}
-\begin{tabular}{@{}lrrr@{}}\toprule
-Fonte & Pares homologados & Redução (\%) & $S$\\\midrule
-I1 & 14/15 & 8,39 a 12,77 & 1,092 a 1,146 \\
-I2 & 14/15 & 8,44 a 11,23 & 1,092 a 1,127 \\
+\caption{Campanha U: ganhos por fonte. A média das reduções dá peso igual
+às 15 configurações de cada fonte.}\label{tab:ganhos}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Fonte & Pares & Redução (\%) & Média (\%) & $S$\\\midrule
+\LinhasGanhos
 \bottomrule\end{tabular}
 \end{table}
 
-No conjunto desses 28 pares, a redução variou de 8,39\% a 12,77\%.
-A Figura~\ref{fig:comparacao} mostra a comparação da fonte I1; a cruz vermelha
-mantém visível o par com falha de CV. O gráfico da fonte I2 e as tabelas
-completas permanecem nos resultados. Os dois pares não homologados não
-entram na faixa de redução acima.
-\begin{figure}[htbp]\centering
-\includegraphics[width=0.95\linewidth]{imagem_01_comparacao.png}
-\caption{Fonte I1: comparação de médias e aceleração relativa.
-A marca vermelha identifica o par não homologado.}\label{fig:comparacao}
+\begin{table}[htbp]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Campanha U: amostra de tempos absolutos e ganhos. As 45
+configurações estão no CSV consolidado de comparação; $I$ coincide entre versões.}
+\label{tab:tempos}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Fonte & $n$ & $K$ & $I$ & Puro (s) & Unrolling (s) & $S$ & Redução (\%)\\\midrule
+\LinhasComparacao
+\bottomrule\end{tabular}
+\end{table}
+
+\noindent\begin{minipage}{\linewidth}
+Em I1, a redução média foi 9,6772\%; em I2, 9,6068\%; em I3, 9,6332\%.
+As três fontes exibem benefício semelhante sob o protocolo utilizado.
+Por $K$, as médias foram 9,9283\% ($K=2$), 9,7586\% ($K=3$) e 9,2303\%
+($K=4$). A redução menor em $K=4$ é compatível com maior participação do
+trabalho em $K^2$ que não foi desenrolado, mas não prova causalidade
+microarquitetural. Por $n$, as médias variaram de 9,5325\% a 9,7998\%,
+sem tendência monotônica evidente.
+\end{minipage}
+
+O conteúdo também altera o trabalho executado. A convergência exigiu
+10--25 iterações em I1, 8--27 em I2 e 3--19 em I3.
+Em I2/$K=4$, $I$ foi 14, 27 e 20 para $n=1024$, 2304 e 4096.
+Em I3/$K=2$, aumentar $n$ de 1024 para 2304 reduziu $I$ de 8 para 3:
+o tempo Puro caiu de aproximadamente 0,009311 s para 0,008151 s.
+Essa não monotonicidade é compatível com convergência mais rápida; não é
+inversão de eixos nem consequência de CV filtrado reprovado.
+
+As Figuras~\ref{fig:i1}--\ref{fig:i3} apresentam os dois cortes 2D e as
+superfícies de ambas as implementações para as três fontes. Todos os PNGs
+foram copiados sem alteração da campanha U. Linhas contínuas conectam
+médias, tracejadas mostram previsões e pontos vermelhos nas vistas 3D
+representam médias medidas. A superfície entre os pontos é uma interpolação
+do modelo ajustado, não uma campanha com valores fracionários de $K$.
+A Figura~\ref{fig:comparacoes} reúne os tempos e as reduções nas três fontes.
+
+\clearpage
+\begin{figure}[p]\centering
+{\small\textbf{Campanha U -- I1: FCM Puro}}\\[0.3em]
+\includegraphics[width=\linewidth]{i1_baseline_2d.png}\\[0.5em]
+{\small\textbf{Campanha U -- I1: Loop Unrolling}}\\[0.3em]
+\includegraphics[width=\linewidth]{i1_unrolling_2d.png}\\[0.7em]
+\includegraphics[width=0.48\linewidth]{i1_baseline_3d.png}\hfill
+\includegraphics[width=0.48\linewidth]{i1_unrolling_3d.png}
+\caption{Campanha U, fonte I1: cortes $T\times n$ e $T\times K$ do Puro
+(acima) e Unrolling (centro). Abaixo: pontos experimentais e superfícies
+ajustadas, Puro à esquerda e Unrolling à direita. Cada implementação usa
+suas próprias 15 médias homologadas e seus coeficientes da Tabela~\ref{tab:modelos}.}
+\label{fig:i1}
 \end{figure}
 
-Esse ganho é descritivo das entradas, parâmetros e máquina utilizados.
-Não foi realizado teste de significância, e os dados não garantem melhoria
-em outras imagens, sementes ou plataformas. CV baixo indica repetibilidade;
-não demonstra, por si só, adequação do modelo ou causalidade de hardware.
+\clearpage
+\begin{figure}[p]\centering
+{\small\textbf{Campanha U -- I2: FCM Puro}}\\[0.3em]
+\includegraphics[width=\linewidth]{i2_baseline_2d.png}\\[0.5em]
+{\small\textbf{Campanha U -- I2: Loop Unrolling}}\\[0.3em]
+\includegraphics[width=\linewidth]{i2_unrolling_2d.png}\\[0.7em]
+\includegraphics[width=0.48\linewidth]{i2_baseline_3d.png}\hfill
+\includegraphics[width=0.48\linewidth]{i2_unrolling_3d.png}
+\caption{Campanha U, fonte I2: cortes $T\times n$ e $T\times K$ do Puro
+(acima) e Unrolling (centro). Abaixo: pontos experimentais e superfícies
+ajustadas, Puro à esquerda e Unrolling à direita. Cada implementação usa
+suas próprias 15 médias homologadas e seus coeficientes da Tabela~\ref{tab:modelos}.}
+\label{fig:i2}
+\end{figure}
+
+\clearpage
+\begin{figure}[p]\centering
+{\small\textbf{Campanha U -- I3: FCM Puro}}\\[0.3em]
+\includegraphics[width=\linewidth]{i3_baseline_2d.png}\\[0.5em]
+{\small\textbf{Campanha U -- I3: Loop Unrolling}}\\[0.3em]
+\includegraphics[width=\linewidth]{i3_unrolling_2d.png}\\[0.7em]
+\includegraphics[width=0.48\linewidth]{i3_baseline_3d.png}\hfill
+\includegraphics[width=0.48\linewidth]{i3_unrolling_3d.png}
+\caption{Campanha U, fonte I3: cortes $T\times n$ e $T\times K$ do Puro
+(acima) e Unrolling (centro). Abaixo: pontos experimentais e superfícies
+ajustadas, Puro à esquerda e Unrolling à direita. Cada implementação usa
+suas próprias 15 médias homologadas e seus coeficientes da Tabela~\ref{tab:modelos}.}
+\label{fig:i3}
+\end{figure}
+
+\clearpage
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth]{i1_comparacao.png}\\[0.8em]
+\includegraphics[width=\linewidth]{i2_comparacao.png}\\[0.8em]
+\includegraphics[width=\linewidth]{i3_comparacao.png}
+\caption{Campanha U, I1/I2/I3, de cima para baixo: tempos absolutos de
+Puro e Unrolling (esquerda) e redução percentual (direita), por $n$ e $K$.
+Os 45 pares são homologados. O speedup correspondente é $S=1/(1-r/100)$,
+com $r$ em porcentagem.}\label{fig:comparacoes}
+\end{figure}
 
 \clearpage
 \section{Conclusão Parcial}
-A Equipe 10 implementou a Missão 4 com três expansões RGB, mantendo o restante
-do FCM oficial. Os testes e a demonstração com inicialização controlada
-preservaram centroides, pertinências e convergência. Na comparação existente,
-a variante apresentou menor tempo médio nos 28 pares homologados, com redução
-observada de 8,39\% a 12,77\%. Duas séries ainda não cumprem o critério de CV.
-A coleta adicional do FCM Puro no notebook passou nas 45 séries das três fontes.
+A Equipe 10 realizou a Missão 4 por três expansões RGB, preservando o
+restante do FCM oficial. A campanha U comparou três imagens originais e
+as duas implementações sob protocolo único: \textbf{2.700 medições,
+90/90 séries homologadas e CV filtrado máximo de \CVMaximo}.
+Os 18 testes e a auditoria numérica dos artefatos foram aprovados.
+A variante apresentou menor tempo médio nos 45 pares, com redução
+observada entre 9,03\% e 10,39\%.
 
-O modelo $\alpha nK+\beta n+\gamma K+\delta$ resume a malha experimental,
-mas não prova $O(nK)$ para o algoritmo completo. A atualização de pertinências
-mantém laços em $n$, $K$ e novamente $K$, resultando em $O(InK^2)$ para RGB
-fixo. O Unrolling modifica fatores constantes; não elimina esses laços.
-Esse vínculo entre a alteração localizada e a medição prepara o confronto
-analítico do Crédito 3.
+O benefício é compatível com a retirada do gerenciamento dos pequenos
+laços RGB, mantendo as operações matemáticas originais. A bancada mede
+tempo de parede em CPython; não mede I-Cache, pipeline ou predição de
+saltos isoladamente. Sem contadores específicos, teste de significância,
+outras sementes e outras máquinas, os resultados permanecem descritivos
+das entradas e condições registradas.
 
-Permanecem pendentes a homologação das duas séries por nova coleta válida,
-a auditoria cruzada com a Equipe 2 -- Pixely e a conferência do PDF no
-Overleaf. O endereço do repositório está indicado na seção 3.
-O material disponibiliza código, entradas, medições e instruções suficientes
-para examinar e reproduzir o experimento, mantendo explícitas essas pendências.
+A função oficial $\alpha nK+\beta n+\gamma K+\delta$ foi preservada e
+calibrada somente com séries homologadas. Os sinais negativos de $\beta$
+e $\gamma$ e os erros relativos de até 75,24\% demonstram que estabilidade
+e boa resolução numérica não asseguram adequação preditiva.
+O número efetivo de iterações varia com o conteúdo, e a atualização de
+pertinências mantém custo $O(InK^2)$ para RGB fixo. O Unrolling modifica
+fatores constantes, não elimina esses laços. Esse vínculo entre a alteração
+localizada e a medição prepara o confronto F.O.C.A. do Crédito 3.
+
+\subsection{Rastreabilidade e reprodução}
+O diretório principal é \path{resultados/coleta_unificada_20261104_v2/}.
+Os CSVs preservam os 2.700 tempos, as 90 séries, resíduos, previsões,
+convergência e as 45 comparações. Os JSONs identificam parâmetros, ambiente,
+fontes por SHA-256 e coeficientes completos. A malha da superfície 3D
+é exportada para conferência. O notebook anterior permanece como histórico;
+a bancada comparativa atual é \texttt{experimentador.py}.
+
+As tabelas deste documento são produzidas diretamente desses CSVs/JSONs
+por \path{experimentos/preparar_relatorio.py}; as figuras são cópias dos
+PNGs da campanha. A conferência usa
+\path{experimentos/verificar_campanha.py}, sem medir novamente.
+O pacote Overleaf inclui o LaTeX, as tabelas geradas e todas as figuras;
+o arquivo principal é \texttt{FCM\_AntiTeam.tex}.
+
+A nova versão resolve a comparabilidade (A), a coerência dos artefatos (B)
+e a homologação das séries (C), mantendo explícita a limitação do modelo.
+A comparação e a discussão crítica atendem à interpretação solicitada (D).
+A auditoria cruzada com a Equipe 2 -- Pixely permanece uma atividade
+acadêmica distinta desta validação local.
 
 \begin{thebibliography}{3}
 \bibitem{base} SUAREZ, D. G. F. \textit{Diretrizes Oficiais e Baseline do Projeto}.
@@ -419,6 +523,6 @@ UNEB, 2026. Código FCM Puro, p. 2--3.
 UNEB, 2026. Missão 4, p. 2; Equipes 10 e 2, p. 4.
 \bibitem{template} SUAREZ, D. G. F. \textit{Relatório Técnico -- Crédito 2} e
 \textit{Arquitetura do FCM Puro e o Mapa Cirúrgico das Missões Arquiteturais}.
-UNEB, 2026. Template, notebook experimentador e materiais da disciplina.
+UNEB, 2026. Template e materiais da disciplina.
 \end{thebibliography}
 \end{document}

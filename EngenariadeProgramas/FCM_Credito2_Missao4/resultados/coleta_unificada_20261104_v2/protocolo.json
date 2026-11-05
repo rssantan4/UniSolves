@@ -1,0 +1,55 @@
+{
+  "versao": "unificada_v2",
+  "imagens": [
+    {
+      "id": "imagem_01",
+      "arquivo": "images.jpeg",
+      "origem": "minhas_imagens_fcm_puro/images.jpeg",
+      "sha256": "13956e01d4406580a4d30faa2f93a7b9fa004236a095ba365d38444fc90c6514",
+      "caminho_local": "minhas_imagens_fcm_puro/images.jpeg"
+    },
+    {
+      "id": "imagem_02",
+      "arquivo": "images (1).jpeg",
+      "origem": "minhas_imagens_fcm_puro/images (1).jpeg",
+      "sha256": "3b09048ed856f31ccf815d0160c14492eeec923e80f71a315b487bf95c2b6b33",
+      "caminho_local": "minhas_imagens_fcm_puro/images (1).jpeg"
+    },
+    {
+      "id": "imagem_03",
+      "arquivo": "images (2).jpeg",
+      "origem": "minhas_imagens_fcm_puro/images (2).jpeg",
+      "sha256": "504071972d8f9c62fea328f86213e48f4d59aad993094e8ed77d6b551619c25d",
+      "caminho_local": "minhas_imagens_fcm_puro/images (2).jpeg"
+    }
+  ],
+  "K": [
+    2,
+    3,
+    4
+  ],
+  "seed": 42,
+  "m": 2.0,
+  "epsilon": 0.01,
+  "max_iter": 100,
+  "filtro": "P5-P95 inclusivo fixo",
+  "cv_limite_estrito": 0.15,
+  "desvio_ddof": 1,
+  "politica_retentativas": "Nenhuma automatica; preservar tentativa integral e diagnosticar antes de outra.",
+  "politica_ajuste": "Bloquear ajuste oficial da imagem/versao se qualquer serie reprovar.",
+  "modo": "coleta",
+  "R": 30,
+  "lados": [
+    16,
+    24,
+    32,
+    48,
+    64
+  ],
+  "agrupamento": [
+    "imagem_id",
+    "variante",
+    "n",
+    "k"
+  ]
+}

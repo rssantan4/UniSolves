@@ -14,20 +14,20 @@ class TestImagens(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
         self.pasta=Path(self.tmp.name)
-        for p in (ROOT/'minhas_imagens').iterdir():
+        for p in (ROOT/'minhas_imagens_fcm_puro').iterdir():
             shutil.copy2(p,self.pasta/p.name)
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_duas_copias_identicas_as_autorizadas(self):
+    def test_tres_copias_identicas_as_autorizadas(self):
         fontes=descobrir_imagens(self.pasta)
-        self.assertEqual(len(fontes),2)
-        self.assertEqual({p.name for _,p in fontes},{'images.jpeg','images (1).jpeg'})
+        self.assertEqual(len(fontes),3)
+        self.assertEqual({p.name for _,p in fontes},{'images.jpeg','images (1).jpeg','images (2).jpeg'})
         for item,path in fontes:
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),item['sha256'])
 
-    def test_rejeita_terceira_imagem(self):
+    def test_rejeita_imagem_extra(self):
         shutil.copy2(self.pasta/'images.jpeg',self.pasta/'terceira.jpeg')
         with self.assertRaisesRegex(ValueError,'exclusivamente'):
             descobrir_imagens(self.pasta)

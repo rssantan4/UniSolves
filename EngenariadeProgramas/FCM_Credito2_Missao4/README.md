@@ -1,73 +1,87 @@
 # Crédito 2 — Equipe 10, Anti-team
 
-**Missão 4 — Loop Unrolling:** substituir somente os três pequenos laços RGB por operações nos canais 0, 1 e 2. O baseline do professor e os demais laços estão preservados. Correspondente da auditoria cruzada: **Equipe 2 — Pixely**.
+**Missão 4 — Loop Unrolling:** expansão dos três pequenos laços RGB. Os núcleos Puro e Unrolling permanecem preservados. Integrantes: Rafael Souza Santana, Felipe dos Santos e Luiz Carlos dos Santos Ferreira Sacramento. Auditoria cruzada: Equipe 2 — Pixely.
 
-Repositório: [rssantan4/UniSolves — FCM Crédito 2](https://github.com/rssantan4/UniSolves/tree/main/EngenariadeProgramas/FCM_Credito2_Missao4).
+Repositório público: [rssantan4/UniSolves — FCM Crédito 2](https://github.com/rssantan4/UniSolves/tree/main/EngenariadeProgramas/FCM_Credito2_Missao4).
 
-## Arquivos principais
+## Relatório e resultados principais
 
-- **[Relatório](relatorio/main.pdf)** e [LaTeX editável](relatorio/main.tex): seis seções do template, fundamentação didática, quatro figuras e quatro tabelas.
-- **[Notebook FCM Puro](experimentador_EP_2026_2_FCM_PURO.ipynb)**: experimento local com três fontes, salvo com saídas reais.
-- **[Baseline](src/fcm_baseline.py)**, [variante](src/fcm_unrolling.py) e [diff da Missão 4](documentacao/diff_baseline_variante.patch): as três alterações RGB.
+- [PDF revisado](relatorio/Relatorio_FCM_AntiTeam.pdf) e [LaTeX editável](relatorio/FCM_AntiTeam.tex).
+- [Campanha unificada](resultados/coleta_unificada_20261104_v2/): três fontes originais, duas implementações, **2.700 tempos e 90/90 séries homologadas**; CV filtrado máximo **0,013946**.
+- **45/45 pares** com menor tempo médio no Unrolling; redução de **9,03% a 10,39%**. Os 18 testes foram aprovados.
+- [Resumo da execução](resultados/coleta_unificada_20261104_v2/RELATORIO_EXECUCAO.md), [comparação completa](resultados/coleta_unificada_20261104_v2/comparacao.csv) e [protocolo](resultados/coleta_unificada_20261104_v2/protocolo.json).
 
-## Resultados e pendências
+A nova entrega foi preparada localmente e aguarda revisão antes de commit, push ou envio ao Teams. O endereço público acima identifica o projeto; não comprova que esta revisão já esteja publicada.
 
-| Experimento | Dados | Situação |
-|---|---|---|
-| FCM Puro no notebook | 3 fontes, 1.350 medições | **45/45 séries com CV < 0,15** |
-| Comparação Puro × Unrolling | 2 fontes, 1.800 medições | **58/60 séries com CV < 0,15**; duas pendentes |
-| Testes funcionais, de escopo e dos dados | 12 testes | Aprovados |
+O modelo exigido é `T(n,K)=αnK+βn+γK+δ`. Os seis modelos usam exclusivamente médias homologadas. β e γ continuam negativos; R² entre aproximadamente 0,936 e 0,968 convive com erro relativo absoluto máximo de até 75,24%. Homologação temporal não significa adequação preditiva. O núcleo contém custo `O(I·n·K²)` para RGB fixo.
 
-As coletas usam preparos de memória diferentes. A aprovação do notebook não homologa a comparação da Missão 4. Na comparação, falharam I1/baseline e I2/Unrolling, ambos em n=2304/K=2, com CVs 0,167324 e 0,224842. Nos 28 pares homologados, a redução das médias variou de 8,39% a 12,77%.
+## Protocolo e fontes
 
-Ainda faltam: homologar essas duas séries por nova coleta válida, realizar a auditoria com a Pixely e conferir o PDF no Overleaf. Não houve nova medição nesta revisão editorial.
+O comparador atual lê `minhas_imagens_fcm_puro/`: `images.jpeg`, `images (1).jpeg` e `images (2).jpeg`, com dimensões originais 480×640, 597×335 e 385×519. A identidade é conferida pelo [manifesto de fontes](documentacao/fcm_puro_notebook/imagens_autorizadas.json). Não foram usadas imagens previamente alteradas para 512×512.
 
-## Preparar e executar
+Cada original é convertido diretamente para RGB e redimensionado com LANCZOS para lados 16/24/32/48/64. Parâmetros: n=256/576/1024/2304/4096; K=2/3/4; R=30; seed=42; m=2; epsilon=0,01; máximo de 100 iterações.
 
-Na pasta do projeto, com Python 3.14 (a coleta usou 3.14.7):
+A ordem alterna entre versões, com 15 repetições em cada posição. Liberação dos resultados anteriores, coleta deliberada de lixo e seed ficam fora do timer. O intervalo inclui o FCM completo e suas alocações intrínsecas, mantendo GC automático ativo. Gráficos e convergência são processados após a coleta.
 
-```bash
+A análise exige séries completas e tempos positivos/finitos; aplica P5–P95 inclusivo fixo, desvio amostral e CV filtrado estritamente menor que 0,15. CV bruto também é publicado. Qualquer série reprovada bloqueia o ajuste oficial da malha imagem/versão inteira. Não há retentativa automática ou restrição de sinais nos coeficientes.
+
+## Conferir sem coletar novamente
+
+Na pasta do projeto, use Python 3.14; a campanha foi medida em CPython 3.14.7. As versões exatas estão em [requirements.txt](requirements.txt) e nos metadados por imagem.
+
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-sh apresentacao/executar_demo.sh
-sh apresentacao/executar_demo.sh --cv
+python -B -m unittest discover -s tests -v
+python -B experimentos/verificar_campanha.py resultados/coleta_unificada_20261104_v2
 ```
 
-No VS Code, abra o notebook e selecione o kernel dessa `.venv`. Nesta máquina, também existe o ambiente `../.venv/bin/python`. Para mostrar a execução registrada, navegue pelas saídas salvas. Para coletar novamente, reinicie o kernel e use **Executar Tudo**; cada execução cria outra pasta, e a aprovação do CV precisa ser conferida novamente.
+Nesta máquina, o ambiente já existente é `../.venv/bin/python`. A verificação usa caminhos relativos ao checkout e os hashes das fontes; os caminhos absolutos registrados no protocolo representam a procedência histórica.
 
-O notebook usa `minhas_imagens_fcm_puro/`: `images.jpeg`, `images (1).jpeg` e `images (2).jpeg`. O comparador usa `minhas_imagens/`, com as duas fontes da coleta da Missão 4. A terceira fonte ainda não foi medida com Unrolling.
+Para atualizar as tabelas e copiar as figuras do relatório a partir dos dados existentes:
 
-Parâmetros: lados 16/24/32/48/64, K=2/3/4, R=30, seed=42, m=2, epsilon=0,01 e máximo de 100 iterações. O timer cobre o FCM completo. Conversão RGB, seed, aquecimento, exportação e visualização ficam fora da medição. O filtro P5–P95 é inclusivo; o desvio é amostral; a aprovação exige CV estritamente menor que 0,15, por fonte/versão/n/K.
-
-A demonstração funcional não mede desempenho. Ela mostra C, U, convergência e equivalência, e grava segmentações em `apresentacao/saida_demo/`. O comando `--cv` somente lê e confere as duas reprovações existentes.
-
-Para uma nova comparação, usar uma pasta de saída nova:
-
-```bash
-python experimentador.py --saida resultados/nova_comparacao
+```sh
+python -B experimentos/preparar_relatorio.py
 ```
 
-## Dados publicados
+Esse comando não executa FCM, não coleta tempos e não altera a campanha. Ele gera `relatorio/dados_unificada.tex`, copia 18 PNGs sem alterações para `relatorio/figuras_unificada/` e registra sua origem em `relatorio/origem_figuras_unificada.json`.
 
-- [Comparação da Missão 4](resultados/coleta_duas_imagens_R30/): tempos brutos e filtrados, tabelas, convergência, comparação, gráficos e metadados.
-- [Notebook Puro](resultados/fcm_puro_notebook/coleta_20261027_083247_010287/): 1.350 tempos, tabelas de CV, gráficos 2D/3D, ajustes e ambiente.
+Uma futura campanha, quando autorizada, exige pasta nova:
 
-Os JSONs de imagens autorizadas, protocolo, ambiente, ajustes e homologação são parte da reprodução. Os CSVs permitem conferir os números do relatório. Novas tentativas de coleta ficam locais até serem revisadas e incluídas no versionamento.
+```sh
+python -B experimentador.py --modo piloto --saida resultados/NOVO_PILOTO
+python -B experimentador.py --modo coleta --saida resultados/NOVA_COLETA
+```
 
-O modelo `αnK + βn + γK + δ` é o ajuste pedido no template. Ele não prova O(nK): o núcleo mantém custo O(I·n·K²). As limitações herdadas em distâncias nulas permanecem nas duas versões.
+## Compilar e importar no Overleaf
 
-## Relatório e GitHub
+O arquivo principal atual é **`relatorio/FCM_AntiTeam.tex`**. Compile duas vezes com pdfLaTeX para resolver referências:
 
-O repositório contém código, testes, imagens de entrada, notebook integrado, dados das duas coletas, figuras principais, LaTeX e PDF. O README é o guia público único. Materiais originais de referência, guias locais repetidos, auditorias de manutenção, dumps, logs, caches e visualizações auxiliares são ignorados pelo Git.
+```sh
+cd relatorio
+pdflatex -interaction=nonstopmode -halt-on-error FCM_AntiTeam.tex
+pdflatex -interaction=nonstopmode -halt-on-error FCM_AntiTeam.tex
+```
 
-As duas cópias Python em `originais/` são mantidas porque os testes verificam a fidelidade ao baseline. Os PDFs e o notebook K-Means recebidos do professor permanecem como referências locais, sem serem dependências da execução integrada.
+O resultado nativo é `FCM_AntiTeam.pdf`; a cópia de entrega usa o nome `Relatorio_FCM_AntiTeam.pdf`. Também é possível compilar com Tectonic, que resolve automaticamente as passagens necessárias. A revisão local foi compilada com Tectonic 0.17.0.
 
-Para preparar o Overleaf, executar `python empacotar.py`. Importar o `submissao_overleaf.zip` gerado, selecionar `main.tex` e compilar. O ZIP é local; o PDF, o LaTeX e suas quatro figuras são versionados. Depois de editar o relatório, gerar novamente o pacote.
+Para preparar um pacote novo:
 
-## Submissão no Teams
+```sh
+python -B empacotar.py
+```
 
-O anexo obrigatório é `relatorio/main.pdf`, compilado do template oficial. Ele contém fundamentação da Missão 4, snippet, gráficos 2D/3D, tabelas e o link do repositório. O enunciado não exige anexar a pasta inteira nem um ZIP do código. Se quiser fornecer também o LaTeX editável, use `submissao_overleaf.zip`, gerado por `python empacotar.py`.
+O destino padrão é `submissao_overleaf_unificada_20261104.zip`. O empacotador recusa sobrescrever pacotes e inclui somente o LaTeX principal, os inputs e todas as figuras efetivamente referenciadas. Para outra revisão, use `--saida OUTRO_NOME.zip`.
 
-O PDF apresenta os dados reais e informa as duas séries da comparação que ainda não atingiram CV < 0,15; sua existência impede declarar homologação integral da bancada da Missão 4.
+No Overleaf, importe o ZIP, selecione `FCM_AntiTeam.tex` como documento principal e use pdfLaTeX. O pacote é autossuficiente para a compilação: não depende dos CSVs nem dos scripts Python. Sua compilação também foi testada localmente após extração em uma pasta temporária isolada; a interface remota do Overleaf não foi operada nesta revisão.
+
+## Histórico e seleção para GitHub
+
+As campanhas [C](resultados/coleta_duas_imagens_R30/) e [N](resultados/fcm_puro_notebook/coleta_20261027_083247_010287/) permanecem intactas. C continha 58/60 séries aprovadas; N, 45/45, apenas Puro. Seus tempos não entram nos novos ajustes nem nas figuras do relatório. O [notebook histórico](experimentador_EP_2026_2_FCM_PURO.ipynb) continua documentando N, e não a campanha comparativa atual.
+
+A versão anterior do relatório e o ZIP antigo foram preservados localmente em `historico/relatorio_pre_unificada_20261104/`. As singularidades herdadas do FCM permanecem documentadas e testadas.
+
+A seleção proposta para a próxima revisão está em [ARQUIVOS_PARA_VERSIONAR.txt](ARQUIVOS_PARA_VERSIONAR.txt), com hashes em [relatorio/manifesto_versionamento.json](relatorio/manifesto_versionamento.json). A justificativa e o parecer A–D estão em [relatorio/VALIDACAO_ENTREGA.md](relatorio/VALIDACAO_ENTREGA.md). O `.gitignore` foi preservado: os caminhos ignorados da lista deverão ser incluídos explicitamente somente após aprovação. Nenhum cache, arquivo temporário, log de compilação ou cópia histórica do relatório entra na seleção.
+
+Para o Teams, o documento preparado para revisão é `relatorio/Relatorio_FCM_AntiTeam.pdf`. O ZIP pode acompanhar a entrega como fonte editável. Não houve envio, commit ou push nesta etapa.

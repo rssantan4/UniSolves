@@ -1,0 +1,59 @@
+{
+  "data_inicio": "2026-11-04T20:51:09.262483-03:00",
+  "modo": "coleta",
+  "R": 30,
+  "seed": 42,
+  "parametros": {
+    "m": 2.0,
+    "max_iter": 100,
+    "epsilon": 0.01
+  },
+  "lados": [
+    16,
+    24,
+    32,
+    48,
+    64
+  ],
+  "K": [
+    2,
+    3,
+    4
+  ],
+  "maquina": "arm64",
+  "sistema": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 21.0.0 (clang-2100.1.1.101)]",
+  "hardware": "Apple M4",
+  "memoria_bytes": "17179869184",
+  "energia": "Now drawing from 'Battery Power'\n -InternalBattery-0\t62%; discharging; 7:38 remaining present: true",
+  "estado_termico": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "implementacao": "CPython",
+  "dependencias": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "pandas": "3.0.6",
+    "matplotlib": "3.11.2",
+    "Pillow": "12.3.0"
+  },
+  "imagem_sha256": "504071972d8f9c62fea328f86213e48f4d59aad993094e8ed77d6b551619c25d",
+  "imagem": "images (2).jpeg",
+  "redimensionamento": "RGB Pillow Resampling.LANCZOS para quadrados",
+  "fontes_sha256": {
+    "fcm_unrolling.py": "26707d831d01006d46e6f31299f06040bbbea77c8a7caa6221c229e364d22d6f",
+    "fcm_baseline.py": "c01d3da310f7f3f3757479718dddd227460ad474099d7ca9b88a274b1fe35060"
+  },
+  "ordem": "baseline/unrolling alternados por repeticao; aquecimento 1 por caso e versao",
+  "gc": "ativo; gc.collect antes de cada chamada; resultado liberado apos t1",
+  "gc_limiares": [
+    2000,
+    10,
+    10
+  ],
+  "timer": "perf_counter; chamada completa e alocacoes intrinsecas; preparo e diagnosticos fora",
+  "bancada_sha256": {
+    "experimentador.py": "0bba5e50f8e0ee5ba47a9772448547962bc65e00f14349ecb5aa1f216d4ba926",
+    "experimentos/analise_professor.py": "ab8b2a837220d6357e5bc11a0f393ea06e14288c6c727c59f5ac1cc3277868f0"
+  },
+  "data_fim_coleta": "2026-11-04T20:51:53.507577-03:00",
+  "data_fim": "2026-11-04T20:52:23.734198-03:00"
+}

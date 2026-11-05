@@ -1,0 +1,74 @@
+{
+  "relatorio/figuras_unificada/i1_baseline_2d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_01/baseline/relatorio_complexidade.png",
+    "sha256": "30ea3add77ef15398ca6f40077532ff7e491191d4fc2f3c45abe04393e6c902e"
+  },
+  "relatorio/figuras_unificada/i1_baseline_3d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_01/baseline/superficie_3d_foca.png",
+    "sha256": "aad280da364122446373c9e31883082d10b255249577b4de16f151239331de25"
+  },
+  "relatorio/figuras_unificada/i1_unrolling_2d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_01/unrolling/relatorio_complexidade.png",
+    "sha256": "9d6d4c5085b7f8e2b8439116fd33dbcd3d740388004447576f4361df99e6ad65"
+  },
+  "relatorio/figuras_unificada/i1_unrolling_3d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_01/unrolling/superficie_3d_foca.png",
+    "sha256": "7bb79c9ceb75c5b8ec9308c3b8b0fdc347f5d4cfbc250020311023515fb39166"
+  },
+  "relatorio/figuras_unificada/i1_comparacao.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_01/comparacao_tempos_reducao.png",
+    "sha256": "618510211a76c07a25a149c0ffde5d66df6029a2dfb97ea725f688c71f0d6276"
+  },
+  "relatorio/figuras_unificada/i2_baseline_2d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_02/baseline/relatorio_complexidade.png",
+    "sha256": "1aa492d1224d109f746d2af6e64b732deeb53ba0acc78e66d22e72eddfbfaa64"
+  },
+  "relatorio/figuras_unificada/i2_baseline_3d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_02/baseline/superficie_3d_foca.png",
+    "sha256": "8a16865a617e503741b52b2bfef65dbd6a34d9c0a48419204a4882f311aff277"
+  },
+  "relatorio/figuras_unificada/i2_unrolling_2d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_02/unrolling/relatorio_complexidade.png",
+    "sha256": "bcdd32c70edaac6fab93b7c90024bb8e0f88afde8314b54315bffb2151399e88"
+  },
+  "relatorio/figuras_unificada/i2_unrolling_3d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_02/unrolling/superficie_3d_foca.png",
+    "sha256": "5e2e001428aa4b3a2f6284cbf356a57f4f9df242ad1f982818885853e250df28"
+  },
+  "relatorio/figuras_unificada/i2_comparacao.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_02/comparacao_tempos_reducao.png",
+    "sha256": "138fc5e254064669fd3dd15b11ff143dc952731f2c5f04801ff879aa0edb6036"
+  },
+  "relatorio/figuras_unificada/i3_baseline_2d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_03/baseline/relatorio_complexidade.png",
+    "sha256": "88aa25972862b037610c20c3180afdcc2d11da3b3c5490b69a54c95cf8f85c94"
+  },
+  "relatorio/figuras_unificada/i3_baseline_3d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_03/baseline/superficie_3d_foca.png",
+    "sha256": "8c08de9544ab9b8479e1a69985401e8bcc4adb66233e6ba9046ff0706b47a82d"
+  },
+  "relatorio/figuras_unificada/i3_unrolling_2d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_03/unrolling/relatorio_complexidade.png",
+    "sha256": "15a5fe2a3e304c73b6370e5a7f183e2479dbbe4401cb88772786507c4eef3870"
+  },
+  "relatorio/figuras_unificada/i3_unrolling_3d.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_03/unrolling/superficie_3d_foca.png",
+    "sha256": "a24643a3e96d50e908dca6e55525c17faa7e28ab311740031a033fc7fc8fe9d0"
+  },
+  "relatorio/figuras_unificada/i3_comparacao.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_03/comparacao_tempos_reducao.png",
+    "sha256": "7d37b58c0421470463e0ebd4f27d053428b1c001d4246af2dce847f88cb94c4b"
+  },
+  "relatorio/figuras_unificada/i2_baseline_residuos.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_02/baseline/residuos.png",
+    "sha256": "e02e9c4f8e2b18ef62e6a8c6dc0b14a83ce77163926176ede3d674c22f567dcc"
+  },
+  "relatorio/figuras_unificada/i1_entrada32.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_01/entrada_32.png",
+    "sha256": "e9f1fbaeca5ad5fa9c15889fc025cf17fd7b40bd5cd612c8d55ee89b31a7ac82"
+  },
+  "relatorio/figuras_unificada/i1_baseline_segmentada32_k3.png": {
+    "origem": "resultados/coleta_unificada_20261104_v2/imagem_01/baseline/visual_32_k3/segmentada.png",
+    "sha256": "5384f308aaf054ae2b19e60ca6d7b03c66b5f710da407e408efb7f0df08c48fe"
+  }
+}
