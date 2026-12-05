@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper, margin=2.0cm]{geometry}
+\usepackage{fontspec}
+\usepackage[portuguese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{portuguese}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+
+\definecolor{corDelta}{RGB}{230,242,255}
+\definecolor{corBeta}{RGB}{230,255,230}
+\definecolor{corGamma}{RGB}{255,245,220}
+\definecolor{corAlpha}{RGB}{255,230,230}
+\definecolor{corTheta}{RGB}{242,225,255}
+\definecolor{corGrupo}{RGB}{235,235,235}
+
+\title{\textbf{Universidade do Estado da Bahia -- UNEB} \\
+Departamento de Ciências Exatas e da Terra -- DCET \\
+\large Engenharia de Programas (2026.2) -- Prof. Dr. Diego Gervasio Frias Suarez}
+\author{\textbf{Relatório Técnico -- Crédito 3: Avaliação Analítica \textit{Bottom-Up} (Método F.O.C.A.)} \\
+\textbf{Equipe [Número -- Nome da Equipe]} -- \textbf{Missão [Número]: [Nome da Missão]} \\
+Integrantes: [Nome Aluno 1], [Nome Aluno 2], [Nome Aluno 3]}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Apresente aqui um resumo conciso (1 parágrafo) descrevendo a missão arquitetural implementada pela equipe no algoritmo Fuzzy C-Means (FCM), a derivação analítica \textit{bottom-up} de primitivas pelo método F.O.C.A. separada em \textbf{Grupo A (Inicialização/Finalização, $\times 1$)} e \textbf{Grupo B (Regime Iterativo, $\times I$)}, o polinômio de 5 termos resultante ($f_{\text{Missão}}(n,K,I) = \theta(I)\,nK^2 + \alpha_0(I)\,nK + \beta_0(I)\,n + \gamma(I)\,K + \delta(I)$), a aplicação da Ponte de Projeção Analítica ($5 \to 4$ termos) para explicar os coeficientes do Crédito 2 e a conclusão principal do confronto normalizado pela média da grade ($\hat{f} = f / \bar{f}$ vs. $\hat{T} = T / \bar{T}$).
+\end{abstract}
+
+\section{Introdução e Convenções Oficiais de Contagem F.O.C.A. ($F = \_$)}
+
+Descreva brevemente a modificação estrutural exigida pela \textbf{Missão da Equipe} sobre o algoritmo FCM (indicando se ela altera os blocos de inicialização do Grupo A, os blocos iterativos do Grupo B ou ambos) e liste como todas as funções auxiliares foram abertas em primitivas elementares de Operações ($o$), Comparações ($c$) e Alocações/Atribuições ($a$).
+
+\subsection{Regras Estruturais Aplicadas (Padrão Crédito 1)}
+\begin{itemize}
+    \item \textbf{Gestão de Laços (\texttt{for} / \texttt{while} de $L$ repetições com corpo $B = [0, b_o, b_c, b_a]$):}
+    \begin{itemize}
+        \item \textit{Inicialização fixa ($g_1$):} $[0, 0, 0, 2]$ ($2a$).
+        \item \textit{Controle por repetição ($g_r$, executado $L+1$ vezes):} $[0, 1, 1, 4]$ ($1o + 1c + 4a$).
+        \item \textit{Expansão fechada do laço:} $\text{FOCA}_{\text{laço}}(L, B) = [0, \; (b_o+1)L + 1, \; (b_c+1)L + 1, \; (b_a+4)L + 6]$.
+    \end{itemize}
+    \item \textbf{Abertura de Operações Nativas e da Missão:}
+    \begin{itemize}
+        \item \texttt{random.random()}: $1o, \; 0c, \; 2a$; \quad \texttt{+=} / \texttt{-=}: $1o, \; 0c, \; 1a$; \quad \texttt{.append()}: $0o, \; 0c, \; 1a$.
+        \item \textit{[Liste aqui as primitivas específicas introduzidas ou removidas pela sua Missão, ex.: indexação 1D $i \times K + j$, deslocamento de bits \texttt{<<}/\texttt{>>}, separação SoA, desenrolamento dos 3 canais RGB, poda condicional ou fissão de laços]}.
+    \end{itemize}
+    \item \textbf{Parâmetros e Grade Experimental da Equipe (Crédito 2):}
+    \begin{itemize}
+        \item Quatro tamanhos de imagem escolhidos pela equipe: $n \in \{n_1, \; n_2, \; n_3, \; n_4\} \implies \bar{n} = [\dots]$.
+        \item Quantidades de clusters avaliadas: $K \in \{2, \; 3, \; 4\}$ (ou até $5$) $\implies \bar{K} = [\dots]$ e $\overline{K^2} = [\dots]$.
+        \item Número de iterações executadas na bancada: $I = [\dots]$ (semente fixa \texttt{random.seed(42)}).
+    \end{itemize}
+\end{itemize}
+
+\section{Mapeamento Cromático e Auditoria \textit{Bottom-Up} por Regime Temporal ($1$ vs. $I$)}
+
+Divida os blocos estruturais do código da sua \textbf{Missão} entre o \textbf{Grupo A (Inicialização e Pós-processamento, Fator $\times 1$)} e o \textbf{Grupo B (Regime Iterativo Principal, Fator $\times I$)}, classificando cada bloco pelas cinco cores de escopo espacial ($\delta \to 1$, $\beta_0 \to n$, $\gamma \to K$, $\alpha_0 \to nK$ e $\theta \to nK^2$) na Tabela \ref{tab:foca_missao}:
+
+\begin{table}[h!]
+\centering
+\caption{Auditoria analítica \textit{bottom-up} F.O.C.A. do script \texttt{FCM + Missão} da equipe separada em Grupo A ($\times 1$) e Grupo B ($\times I$).}
+\vspace{0.15cm}
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+\textbf{Regime / Bloco Estrutural} & \textbf{Escopo} & \textbf{Operações $O(n,K,I)$} & \textbf{Comparações $C(n,K,I)$} & \textbf{Alocações $A(n,K,I)$} \\
+\midrule
+\rowcolor{corDelta}
+\textbf{A0.} Setup + Entrada/Saída de $I$ & $1$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\rowcolor{corBeta}
+\textbf{A1.} Extração RGB (\texttt{X}) & $n$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\rowcolor{corAlpha}
+\textbf{A2.} Inicialização de $U$ & $n \times K$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\rowcolor{corAlpha}
+\textbf{A3.} Colorização Final (Argmax) & $n \times K$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\rowcolor{corGrupo}
+\textbf{Subtotal Grupo A (Fixo)} & $\times 1$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\midrule
+\rowcolor{corDelta}
+\textbf{B0.} Passo e Controle de \texttt{iteracao} & $I \times 1$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\rowcolor{corAlpha}
+\textbf{B1.} Atualizar Centroides $C$ & $I(K \times n)$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\rowcolor{corTheta}
+\textbf{B2.} Distâncias + Pertinência $U$ & $I(n \times K^2)$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\rowcolor{corGrupo}
+\textbf{Subtotal Grupo B (Iterativo)} & $\times I$ & $[ \dots ]$ & $[ \dots ]$ & $[ \dots ]$ \\
+\bottomrule
+\end{tabular}
+\label{tab:foca_missao}
+\end{table}
+
+\textit{Memória de cálculo do bloco modificado pela Missão:} Detalhe em tópicos a expansão de dentro para fora especificamente nos blocos do Grupo A e/ou do Grupo B onde a sua Missão atuou.
+
+\section{Integração Algébrica de 5 Termos e Confronto com o Baseline Oficial}
+
+Somando os Subtotais do Grupo A ($\times 1$) e do Grupo B ($\times I$) da Tabela \ref{tab:foca_missao}, apresente os polinômios de 5 termos das componentes F.O.C.A. da sua Missão em função de $(n, K, I)$:
+\begin{align}
+O_{\text{Missão}}(n,K,I) &= [\theta_O(I)]\,nK^2 + [\alpha_{0,O}(I)]\,nK + [\beta_{0,O}(I)]\,n + [\gamma_O(I)]\,K + [\delta_O(I)] \\
+C_{\text{Missão}}(n,K,I) &= [\theta_C(I)]\,nK^2 + [\alpha_{0,C}(I)]\,nK + [\beta_{0,C}(I)]\,n + [\gamma_C(I)]\,K + [\delta_C(I)] \\
+A_{\text{Missão}}(n,K,I) &= [\theta_A(I)]\,nK^2 + [\alpha_{0,A}(I)]\,nK + [\beta_{0,A}(I)]\,n + [\gamma_A(I)]\,K + [\delta_A(I)]
+\end{align}
+
+Somando $f_{\text{Missão}} = O + C + A$, obtém-se a \textbf{Equação Analítica de 5 Termos da Missão}:
+$$\boxed{f_{\text{Missão}}(n,K,I) = [\theta_{\text{Mis}}(I)]\,nK^2 + [\alpha_{0,\text{Mis}}(I)]\,nK + [\beta_{0,\text{Mis}}(I)]\,n + [\gamma_{\text{Mis}}(I)]\,K + [\delta_{\text{Mis}}(I)]}$$
+
+Compare na Tabela \ref{tab:delta_foca} os seus 5 coeficientes (simbólicos em $I$ e avaliados no $I$ da equipe) com a equação oficial do Baseline fornecida pelo professor ($f_{\text{Baseline}}(n,K,I) = 15I\,nK^2 + (122I + 30)\,nK + (27I + 61)\,n + 54I\,K + (27I + 43)$):
+
+\begin{table}[h!]
+\centering
+\caption{Confronto analítico de 5 termos entre o Baseline Oficial e o script da Missão (em função de $I$ e para $I = [\text{valor da equipe}]$).}
+\vspace{0.15cm}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Modelo Analítico (5 Termos)} & \textbf{Termo $\theta$ ($nK^2$)} & \textbf{Termo $\alpha_0$ ($nK$)} & \textbf{Termo $\beta_0$ ($n$)} & \textbf{Termo $\gamma$ ($K$)} & \textbf{Termo $\delta$ ($1$)} \\
+\midrule
+Baseline Simbólico ($f_{\text{Base}}(I)$) & $15I$ & $122I + 30$ & $27I + 61$ & $54I$ & $27I + 43$ \\
+Missão Simbólico ($f_{\text{Missão}}(I)$) & $[\dots I]$ & $[\dots I + \dots]$ & $[\dots I + \dots]$ & $[\dots I]$ & $[\dots I + \dots]$ \\
+\midrule
+Baseline Avaliado no $I$ da Equipe & $[\dots]$ & $[\dots]$ & $[\dots]$ & $[\dots]$ & $[\dots]$ \\
+FCM + Missão Avaliado no $I$ da Equipe & $[\dots]$ & $[\dots]$ & $[\dots]$ & $[\dots]$ & $[\dots]$ \\
+\midrule
+\textbf{Diferença ($\Delta f = f_{\text{Missão}} - f_{\text{Base}}$)} & $[\pm \dots]$ & $[\pm \dots]$ & $[\pm \dots]$ & $[\pm \dots]$ & $[\pm \dots]$ \\
+\bottomrule
+\end{tabular}
+\label{tab:delta_foca}
+\end{table}
+
+\section{Ponte de Projeção ($5 \to 4$ Termos), Normalização pela Média e Gráficos}
+
+Aplique a projeção de mínimos quadrados $K^2 \approx c_1 K + c_0$ correspondente à faixa de $K$ da sua equipe ($c_1 = 6, c_0 = -8,333$ para $K \in \{2,3,4\}$; ou $c_1 = 7, c_0 = -11$ para $K \in \{2,3,4,5\}$) para projetar os 5 termos da sua missão nos 4 coeficientes equivalentes do Crédito 2:
+$$\alpha_{\text{proj}} = \alpha_0 + c_1\,\theta, \qquad \beta_{\text{proj}} = \beta_0 + c_0\,\theta, \qquad \gamma_{\text{proj}} = \gamma, \qquad \delta_{\text{proj}} = \delta$$
+
+Calcule as médias da função teórica e do tempo empírico na grade da equipe ($\bar{f} = \theta\bar{n}\overline{K^2} + \alpha_0\bar{n}\bar{K} + \beta_0\bar{n} + \gamma\bar{K} + \delta$ e $\bar{T} = \alpha_T\bar{n}\bar{K} + \beta_T\bar{n} + \gamma_T\bar{K} + \delta_T$), normalize ambas as superfícies ($\hat{f} = f/\bar{f}$ e $\hat{T} = T/\bar{T}$) e preencha a Tabela \ref{tab:teoria_exp}:
+
+\begin{table}[h!]
+\centering
+\caption{Confronto entre os 4 Coeficientes Teóricos Projetados e os 4 Coeficientes Experimentais do Crédito 2 (brutos e normalizados pelas médias $\bar{f}$ e $\bar{T}$ da grade da equipe).}
+\vspace{0.15cm}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Métrica (Espaço de 4 Termos do Crédito 2)} & \textbf{Termo $\alpha$ ($nK$)} & \textbf{Termo $\beta$ ($n$)} & \textbf{Termo $\gamma$ ($K$)} & \textbf{Termo $\delta$ ($1$)} \\
+\midrule
+Coeficientes Teóricos Projetados Brutos ($\psi_{\text{proj}}$) & $[\dots]$ & $[\dots]$ & $[\dots]$ & $[\dots]$ \\
+Coeficientes Empíricos Brutos -- Crédito 2 ($\psi_T$) & $[\dots]$ & $[\dots]$ & $[\dots]$ & $[\dots]$ \\
+\midrule
+\textbf{Teoria Projetada Normalizada ($\hat{\psi}_{\text{proj}} = \psi_{\text{proj}} / \bar{f}$)} & $[\dots]$ & $[\dots]$ & $[\dots]$ & $[\dots]$ \\
+\textbf{Experimento Normalizado ($\hat{\psi}_T = \psi_T / \bar{T}$)} & $[\dots]$ & $[\dots]$ & $[\dots]$ & $[\dots]$ \\
+\bottomrule
+\end{tabular}
+\label{tab:teoria_exp}
+\end{table}
+
+\subsection{Gráficos Comparativos Normalizados pela Média ($\hat{f}(n,K)$ vs. $\hat{T}(n,K)$)}
+
+\vspace{0.15cm}
+\noindent\framebox{\parbox{0.96\textwidth}{\centering \vspace{1.0cm} \textbf{[Inserir Figura 1: Curvas Normalizadas pela Média $\hat{f}(n,K)$ e $\hat{T}(n,K)$ vs. $n$ (para cada $K$)]} \vspace{1.0cm}}}
+
+\vspace{0.25cm}
+\noindent\framebox{\parbox{0.96\textwidth}{\centering \vspace{1.0cm} \textbf{[Inserir Figura 2: Curvas Normalizadas pela Média $\hat{f}(n,K)$ e $\hat{T}(n,K)$ vs. $K$ (para cada um dos 4 valores de $n$)]} \vspace{1.0cm}}}
+
+\vspace{0.25cm}
+\noindent\framebox{\parbox{0.96\textwidth}{\centering \vspace{1.0cm} \textbf{[Inserir Figura 3: Superfície 3D Comparativa de $\hat{f}(n,K)$ e $\hat{T}(n,K)$ sobre a malha $(n,K)$ da equipe]} \vspace{1.0cm}}}
+
+\section{Discussão Física e Conclusões (Teoria F.O.C.A. vs. Microarquitetura)}
+
+Responda criticamente aos três eixos de validação do Crédito 3:
+\begin{itemize}
+    \item \textbf{Explicação Analítica do Coeficiente $\beta$ (Efeito do Termo $nK^2$):} Compare $\beta_{0,\text{Mis}} > 0$ (na Tabela \ref{tab:delta_foca}) com $\beta_{\text{proj}}$ e $\beta_T$ (na Tabela \ref{tab:teoria_exp}). Demonstre como a absorção do termo $\theta(nK^2)$ pela reta secante em $K$ explica o valor/sinal de $\beta$ obtido pela equipe no Crédito 2.
+    \item \textbf{Aderência das Superfícies Normalizadas ($\hat{f}$ vs. $\hat{T}$):} Avalie a superposição das curvas teóricas e experimentais nas Figuras 1, 2 e 3.
+    \item \textbf{Descolamento Físico ($\Delta f$ vs. $\Delta T$):} Explique como a microarquitetura (localidade na Cache L1/L2, eliminação de ponteiros, troca de FPU por ULA, predição de desvios ou sobrecarga de laços no CPython) justifica o ganho ou perda real de tempo ($\Delta T$) frente à variação estática de primitivas ($\Delta f$) nos blocos do Grupo A ($\times 1$) e do Grupo B ($\times I$).
+\end{itemize}
+
+\end{document}

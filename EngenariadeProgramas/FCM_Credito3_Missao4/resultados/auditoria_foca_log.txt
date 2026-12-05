@@ -1,0 +1,275 @@
+Auditoria estática F.O.C.A. — função fcm_processar_imagem
+Pipeline interno; imports, MAIN e bancada externos ao escopo.
+Excluir chamadas de I/O e metadados (print, len, list, Image.new, getdata etc.).
+A atribuição externa permanece; .putdata custa 1A pela regra expressa.
+Nas condições, comparar f dos ramos e conservar o vetor inteiro escolhido.
+Modelo por limite analítico: guardas com break preservam a trajetória sem parada.
+Frequências zero sinalizam caminhos descartados; no for, g1 e gr são linhas distintas.
+
+=== Baseline — FCM_PURO_v3.py ===
+SHA-256: aa49d8a31602be60460b16d5bb451271067804b3ccbcaadb92d07ea91a539a06
+Linha | Escopo de laços ativo | Grupo | Bloco | Vetor local [O,C,A] | Frequência | Contribuição [O,C,A] | Código Python | Nota
+7 | — | A | A0 | [0, 0, 0] | 1 | [0, 0, 0] |     """ | literal ou chamada excluída pela convenção
+11 | — | A | A0 | [0, 0, 2] | 1 | [0, 0, 2] |     largura, altura = img.size | 
+14 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     pixels_2d = list(img.getdata()) | 
+22 | — | A | A1 | [0, 0, 1] | 1 | [0, 0, 1] |     X = [] | 
+23 | — | A | A1 | [0, 0, 2] | 1 | [0, 0, 2] |     for p in pixels_2d: | inicialização g1
+23 | — | A | A1 | [1, 1, 4] | n + 1 | [n + 1, n + 1, 4*n + 4] |     for p in pixels_2d: | controle gr com teste final
+24 | p:n | A | A1 | [3, 0, 5] | n | [3*n, 0, 5*n] |         X.append([float(p[0]), float(p[1]), float(p[2])]) | 
+26 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     N = len(X) | 
+27 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     canais = 3 | 
+29 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     paleta_cores = [ | 
+43 | — | A | A2 | [0, 0, 1] | 1 | [0, 0, 1] |     U = [] | 
+44 | — | A | A2 | [0, 0, 2] | 1 | [0, 0, 2] |     for i in range(N): | inicialização g1
+44 | — | A | A2 | [1, 1, 4] | n + 1 | [n + 1, n + 1, 4*n + 4] |     for i in range(N): | controle gr com teste final
+45 | i:n | A | A2 | [0, 0, 1] | n | [0, 0, n] |         linha = [] | 
+46 | i:n | A | A2 | [0, 0, 1] | n | [0, 0, n] |         soma_linha = 0.0 | 
+47 | i:n | A | A2 | [0, 0, 2] | n | [0, 0, 2*n] |         for j in range(K): | inicialização g1
+47 | i:n | A | A2 | [1, 1, 4] | K*n + n | [K*n + n, K*n + n, 4*K*n + 4*n] |         for j in range(K): | controle gr com teste final
+48 | i:n > j:K | A | A2 | [1, 0, 2] | K*n | [K*n, 0, 2*K*n] |             val = random.random() | 
+49 | i:n > j:K | A | A2 | [0, 0, 1] | K*n | [0, 0, K*n] |             linha.append(val) | 
+50 | i:n > j:K | A | A2 | [1, 0, 1] | K*n | [K*n, 0, K*n] |             soma_linha += val | 
+52 | i:n | A | A2 | [0, 0, 2] | n | [0, 0, 2*n] |         for j in range(K): | inicialização g1
+52 | i:n | A | A2 | [1, 1, 4] | K*n + n | [K*n + n, K*n + n, 4*K*n + 4*n] |         for j in range(K): | controle gr com teste final
+53 | i:n > j:K | A | A2 | [0, 1, 0] | K*n | [0, K*n, 0] |             if soma_linha == 0.0: | maior f local; ramo do if
+54 | i:n > j:K | A | A2 | [1, 0, 1] | K*n | [K*n, 0, K*n] |                 linha[j] = 1.0 / K | 
+56 | i:n > j:K | A | A2 | [1, 0, 1] | 0 | [0, 0, 0] |                 linha[j] = linha[j] / soma_linha | ramo excluído
+57 | i:n | A | A2 | [0, 0, 1] | n | [0, 0, n] |         U.append(linha) | 
+60 | — | B | B0 | [0, 0, 2] | 1 | [0, 0, 2] |     for iteracao in range(max_iter): | inicialização g1
+60 | — | B | B0 | [1, 1, 4] | I + 1 | [I + 1, I + 1, 4*I + 4] |     for iteracao in range(max_iter): | controle gr com teste final
+68 | iteracao:I | B | B1 | [0, 0, 1] | I | [0, 0, I] |         C = [] | 
+69 | iteracao:I | B | B1 | [0, 0, 2] | I | [0, 0, 2*I] |         for j in range(K): | inicialização g1
+69 | iteracao:I | B | B1 | [1, 1, 4] | I*K + I | [I*K + I, I*K + I, 4*I*K + 4*I] |         for j in range(K): | controle gr com teste final
+70 | iteracao:I > j:K | B | B1 | [1, 0, 1] | I*K | [I*K, 0, I*K] |             numerador = [0.0] * canais | 
+71 | iteracao:I > j:K | B | B1 | [0, 0, 1] | I*K | [0, 0, I*K] |             denominador = 0.0 | 
+73 | iteracao:I > j:K | B | B1 | [0, 0, 2] | I*K | [0, 0, 2*I*K] |             for i in range(N): | inicialização g1
+73 | iteracao:I > j:K | B | B1 | [1, 1, 4] | I*K*n + I*K | [I*K*n + I*K, I*K*n + I*K, 4*I*K*n + 4*I*K] |             for i in range(N): | controle gr com teste final
+74 | iteracao:I > j:K > i:n | B | B1 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 u_m = U[i][j] ** m | 
+75 | iteracao:I > j:K > i:n | B | B1 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 denominador += u_m | 
+82 | iteracao:I > j:K > i:n | B | B1 | [0, 0, 2] | I*K*n | [0, 0, 2*I*K*n] |                 for c in range(canais): | inicialização g1
+82 | iteracao:I > j:K > i:n | B | B1 | [1, 1, 4] | 4*I*K*n | [4*I*K*n, 4*I*K*n, 16*I*K*n] |                 for c in range(canais): | controle gr com teste final
+83 | iteracao:I > j:K > i:n > c:3 | B | B1 | [2, 0, 1] | 3*I*K*n | [6*I*K*n, 0, 3*I*K*n] |                     numerador[c] += u_m * X[i][c] | 
+85 | iteracao:I > j:K | B | B1 | [0, 0, 1] | I*K | [0, 0, I*K] |             centroide_j = [] | 
+86 | iteracao:I > j:K | B | B1 | [0, 0, 2] | I*K | [0, 0, 2*I*K] |             for c in range(canais): | inicialização g1
+86 | iteracao:I > j:K | B | B1 | [1, 1, 4] | 4*I*K | [4*I*K, 4*I*K, 16*I*K] |             for c in range(canais): | controle gr com teste final
+87 | iteracao:I > j:K > c:3 | B | B1 | [0, 1, 0] | 3*I*K | [0, 3*I*K, 0] |                 if denominador == 0.0: | maior f local; ramo do else
+88 | iteracao:I > j:K > c:3 | B | B1 | [0, 0, 1] | 0 | [0, 0, 0] |                     centroide_j.append(0.0) | ramo excluído
+90 | iteracao:I > j:K > c:3 | B | B1 | [1, 0, 1] | 3*I*K | [3*I*K, 0, 3*I*K] |                     centroide_j.append(numerador[c] / denominador) | 
+91 | iteracao:I > j:K | B | B1 | [0, 0, 1] | I*K | [0, 0, I*K] |             C.append(centroide_j) | 
+93 | iteracao:I | B | B2 | [0, 0, 1] | I | [0, 0, I] |         U_nova = [] | 
+94 | iteracao:I | B | B2 | [0, 0, 1] | I | [0, 0, I] |         max_diff = 0.0 | 
+103 | iteracao:I | B | B2 | [0, 0, 2] | I | [0, 0, 2*I] |         for i in range(N): | inicialização g1
+103 | iteracao:I | B | B2 | [1, 1, 4] | I*n + I | [I*n + I, I*n + I, 4*I*n + 4*I] |         for i in range(N): | controle gr com teste final
+104 | iteracao:I > i:n | B | B2 | [1, 0, 1] | I*n | [I*n, 0, I*n] |             linha_nova = [0.0] * K | 
+105 | iteracao:I > i:n | B | B2 | [1, 0, 1] | I*n | [I*n, 0, I*n] |             distancias = [0.0] * K | 
+107 | iteracao:I > i:n | B | B2 | [0, 0, 2] | I*n | [0, 0, 2*I*n] |             for j in range(K): | inicialização g1
+107 | iteracao:I > i:n | B | B2 | [1, 1, 4] | I*K*n + I*n | [I*K*n + I*n, I*K*n + I*n, 4*I*K*n + 4*I*n] |             for j in range(K): | controle gr com teste final
+108 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | I*K*n | [0, 0, I*K*n] |                 soma_quadrados = 0.0 | 
+109 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 2] | I*K*n | [0, 0, 2*I*K*n] |                 for c in range(canais): | inicialização g1
+109 | iteracao:I > i:n > j:K | B | B2 | [1, 1, 4] | 4*I*K*n | [4*I*K*n, 4*I*K*n, 16*I*K*n] |                 for c in range(canais): | controle gr com teste final
+110 | iteracao:I > i:n > j:K > c:3 | B | B2 | [1, 0, 1] | 3*I*K*n | [3*I*K*n, 0, 3*I*K*n] |                     diff = X[i][c] - C[j][c] | 
+111 | iteracao:I > i:n > j:K > c:3 | B | B2 | [2, 0, 1] | 3*I*K*n | [6*I*K*n, 0, 3*I*K*n] |                     soma_quadrados += diff * diff | 
+112 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 distancias[j] = soma_quadrados ** 0.5 | 
+120 | iteracao:I > i:n | B | B2 | [0, 0, 2] | I*n | [0, 0, 2*I*n] |             for j in range(K): | inicialização g1
+120 | iteracao:I > i:n | B | B2 | [1, 1, 4] | I*K*n + I*n | [I*K*n + I*n, I*K*n + I*n, 4*I*K*n + 4*I*n] |             for j in range(K): | controle gr com teste final
+121 | iteracao:I > i:n > j:K | B | B2 | [0, 1, 0] | I*K*n | [0, I*K*n, 0] |                 if distancias[j] == 0.0: | guarda sem disparo; ramo com break fora do regime completo
+122 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | 0 | [0, 0, 0] |                     linha_nova[j] = 1.0 | ramo excluído
+123 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 2] | 0 | [0, 0, 0] |                     for k in range(K): | ramo excluído (inicialização g1)
+123 | iteracao:I > i:n > j:K | B | B2 | [1, 1, 4] | 0 | [0, 0, 0] |                     for k in range(K): | ramo excluído (controle gr com teste final)
+124 | iteracao:I > i:n > j:K > k:K | B | B2 | [0, 1, 0] | 0 | [0, 0, 0] |                         if k != j: | ramo excluído (maior f local; ramo do if)
+125 | iteracao:I > i:n > j:K > k:K | B | B2 | [0, 0, 1] | 0 | [0, 0, 0] |                             linha_nova[k] = 0.0 | ramo excluído
+126 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 0] | 0 | [0, 0, 0] |                     break | ramo excluído (transferência de controle)
+128 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | I*K*n | [0, 0, I*K*n] |                 soma_dist = 0.0 | 
+129 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 2] | I*K*n | [0, 0, 2*I*K*n] |                 for k in range(K): | inicialização g1
+129 | iteracao:I > i:n > j:K | B | B2 | [1, 1, 4] | I*K**2*n + I*K*n | [I*K**2*n + I*K*n, I*K**2*n + I*K*n, 4*I*K**2*n + 4*I*K*n] |                 for k in range(K): | controle gr com teste final
+130 | iteracao:I > i:n > j:K > k:K | B | B2 | [0, 1, 1] | I*K**2*n | [0, I*K**2*n, I*K**2*n] |                     d_k = distancias[k] if distancias[k] > 0.0 else 1e-10 | 
+131 | iteracao:I > i:n > j:K > k:K | B | B2 | [1, 0, 1] | I*K**2*n | [I*K**2*n, 0, I*K**2*n] |                     razao = distancias[j] / d_k | 
+132 | iteracao:I > i:n > j:K > k:K | B | B2 | [4, 0, 1] | I*K**2*n | [4*I*K**2*n, 0, I*K**2*n] |                     soma_dist += razao ** (2.0 / (m - 1.0)) | 
+134 | iteracao:I > i:n > j:K | B | B2 | [1, 1, 1] | I*K*n | [I*K*n, I*K*n, I*K*n] |                 pertinencia = 1.0 / soma_dist if soma_dist > 0.0 else (1.0 / K) | 
+135 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | I*K*n | [0, 0, I*K*n] |                 linha_nova[j] = pertinencia | 
+137 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 diff_u = pertinencia - U[i][j] | 
+138 | iteracao:I > i:n > j:K | B | B2 | [0, 1, 0] | I*K*n | [0, I*K*n, 0] |                 if diff_u < 0: | maior f local; ramo do if
+139 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                     diff_u = -diff_u | 
+140 | iteracao:I > i:n > j:K | B | B2 | [0, 1, 0] | I*K*n | [0, I*K*n, 0] |                 if diff_u > max_diff: | maior f local; ramo do if
+141 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | I*K*n | [0, 0, I*K*n] |                     max_diff = diff_u | 
+143 | iteracao:I > i:n | B | B2 | [0, 0, 1] | I*n | [0, 0, I*n] |             U_nova.append(linha_nova) | 
+146 | iteracao:I | B | B0 | [0, 0, 1] | I | [0, 0, I] |         U = U_nova | 
+148 | iteracao:I | B | B0 | [0, 1, 0] | I | [0, I, 0] |         if max_diff < epsilon: | guarda sem disparo; ramo com break fora do regime completo
+149 | iteracao:I | B | B0 | [0, 0, 0] | 0 | [0, 0, 0] |             print(f"-> Convergiu na iteração {iteracao}!") | ramo excluído (literal ou chamada excluída pela convenção)
+150 | iteracao:I | B | B0 | [0, 0, 0] | 0 | [0, 0, 0] |             break | ramo excluído (transferência de controle)
+153 | — | A | A3 | [0, 0, 1] | 1 | [0, 0, 1] |     pixels_segmentados_lista = [] | 
+154 | — | A | A3 | [0, 0, 2] | 1 | [0, 0, 2] |     for i in range(N): | inicialização g1
+154 | — | A | A3 | [1, 1, 4] | n + 1 | [n + 1, n + 1, 4*n + 4] |     for i in range(N): | controle gr com teste final
+155 | i:n | A | A3 | [0, 0, 1] | n | [0, 0, n] |         maior_pertinencia = -1.0 | 
+156 | i:n | A | A3 | [0, 0, 1] | n | [0, 0, n] |         cluster_vencedor = 0 | 
+157 | i:n | A | A3 | [0, 0, 2] | n | [0, 0, 2*n] |         for j in range(K): | inicialização g1
+157 | i:n | A | A3 | [1, 1, 4] | K*n + n | [K*n + n, K*n + n, 4*K*n + 4*n] |         for j in range(K): | controle gr com teste final
+158 | i:n > j:K | A | A3 | [0, 1, 0] | K*n | [0, K*n, 0] |             if U[i][j] > maior_pertinencia: | maior f local; ramo do if
+159 | i:n > j:K | A | A3 | [0, 0, 1] | K*n | [0, 0, K*n] |                 maior_pertinencia = U[i][j] | 
+160 | i:n > j:K | A | A3 | [0, 0, 1] | K*n | [0, 0, K*n] |                 cluster_vencedor = j | 
+162 | i:n | A | A3 | [1, 0, 1] | n | [n, 0, n] |         cor = paleta_cores[cluster_vencedor % len(paleta_cores)] | 
+163 | i:n | A | A3 | [0, 0, 4] | n | [0, 0, 4*n] |         pixels_segmentados_lista.append((cor[0], cor[1], cor[2])) | 
+166 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     imagem_final = Image.new("RGB", (largura, altura)) | 
+167 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     imagem_final.putdata(pixels_segmentados_lista) | 
+169 | — | A | A0 | [0, 0, 3] | 1 | [0, 0, 3] |     return C, U, imagem_final | avaliação da expressão de retorno
+
+A0 = [0, 0, 11] (Delta)
+A1 = [4*n + 1, n + 1, 9*n + 7] (Beta, Delta)
+A2 = [5*K*n + 3*n + 1, 3*K*n + 3*n + 1, 13*K*n + 19*n + 7] (Alpha, Beta, Delta)
+A3 = [K*n + 3*n + 1, 2*K*n + 2*n + 1, 6*K*n + 17*n + 7] (Alpha, Beta, Delta)
+B0 = [I + 1, 2*I + 1, 5*I + 6] (Delta)
+B1 = [13*I*K*n + 10*I*K + I, 5*I*K*n + 9*I*K + I, 27*I*K*n + 35*I*K + 7*I] (Alpha, Gamma, Delta)
+B2 = [6*I*K**2*n + 20*I*K*n + 5*I*n + I, 2*I*K**2*n + 11*I*K*n + 3*I*n + I, 7*I*K**2*n + 46*I*K*n + 19*I*n + 8*I] (Theta, Alpha, Beta, Delta)
+Subtotal Grupo A = [6*K*n + 10*n + 3, 5*K*n + 6*n + 3, 19*K*n + 45*n + 32]
+Subtotal Grupo B = [6*I*K**2*n + 33*I*K*n + 10*I*K + 5*I*n + 3*I + 1, 2*I*K**2*n + 16*I*K*n + 9*I*K + 3*I*n + 4*I + 1, 7*I*K**2*n + 73*I*K*n + 35*I*K + 19*I*n + 20*I + 6]
+Grupo B fixo = [1, 1, 6]
+Grupo B por iteração = [6*K**2*n + 33*K*n + 10*K + 5*n + 3, 2*K**2*n + 16*K*n + 9*K + 3*n + 4, 7*K**2*n + 73*K*n + 35*K + 19*n + 20]
+O(n,K,I) = 6*I*K**2*n + 33*I*K*n + 10*I*K + 5*I*n + 3*I + 6*K*n + 10*n + 4
+C(n,K,I) = 2*I*K**2*n + 16*I*K*n + 9*I*K + 3*I*n + 4*I + 5*K*n + 6*n + 4
+A(n,K,I) = 7*I*K**2*n + 73*I*K*n + 35*I*K + 19*I*n + 20*I + 19*K*n + 45*n + 38
+f(n,K,I) = 15*I*K**2*n + 122*I*K*n + 54*I*K + 27*I*n + 27*I + 30*K*n + 61*n + 46
+f coletado por escopo = (15*I)*K**2*n + (122*I + 30)*K*n + (27*I + 61)*n + (54*I)*K + (27*I + 46)
+
+=== Missão — fcm_missao.py ===
+SHA-256: db5b6555ffb93b6565a1c786117df7e8451e8989d39759307a30f035806c70b8
+Linha | Escopo de laços ativo | Grupo | Bloco | Vetor local [O,C,A] | Frequência | Contribuição [O,C,A] | Código Python | Nota
+7 | — | A | A0 | [0, 0, 0] | 1 | [0, 0, 0] |     """ | literal ou chamada excluída pela convenção
+11 | — | A | A0 | [0, 0, 2] | 1 | [0, 0, 2] |     largura, altura = img.size | 
+14 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     pixels_2d = list(img.getdata()) | 
+22 | — | A | A1 | [0, 0, 1] | 1 | [0, 0, 1] |     X = [] | 
+23 | — | A | A1 | [0, 0, 2] | 1 | [0, 0, 2] |     for p in pixels_2d: | inicialização g1
+23 | — | A | A1 | [1, 1, 4] | n + 1 | [n + 1, n + 1, 4*n + 4] |     for p in pixels_2d: | controle gr com teste final
+24 | p:n | A | A1 | [3, 0, 5] | n | [3*n, 0, 5*n] |         X.append([float(p[0]), float(p[1]), float(p[2])]) | 
+26 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     N = len(X) | 
+27 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     canais = 3 | 
+29 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     paleta_cores = [ | 
+43 | — | A | A2 | [0, 0, 1] | 1 | [0, 0, 1] |     U = [] | 
+44 | — | A | A2 | [0, 0, 2] | 1 | [0, 0, 2] |     for i in range(N): | inicialização g1
+44 | — | A | A2 | [1, 1, 4] | n + 1 | [n + 1, n + 1, 4*n + 4] |     for i in range(N): | controle gr com teste final
+45 | i:n | A | A2 | [0, 0, 1] | n | [0, 0, n] |         linha = [] | 
+46 | i:n | A | A2 | [0, 0, 1] | n | [0, 0, n] |         soma_linha = 0.0 | 
+47 | i:n | A | A2 | [0, 0, 2] | n | [0, 0, 2*n] |         for j in range(K): | inicialização g1
+47 | i:n | A | A2 | [1, 1, 4] | K*n + n | [K*n + n, K*n + n, 4*K*n + 4*n] |         for j in range(K): | controle gr com teste final
+48 | i:n > j:K | A | A2 | [1, 0, 2] | K*n | [K*n, 0, 2*K*n] |             val = random.random() | 
+49 | i:n > j:K | A | A2 | [0, 0, 1] | K*n | [0, 0, K*n] |             linha.append(val) | 
+50 | i:n > j:K | A | A2 | [1, 0, 1] | K*n | [K*n, 0, K*n] |             soma_linha += val | 
+52 | i:n | A | A2 | [0, 0, 2] | n | [0, 0, 2*n] |         for j in range(K): | inicialização g1
+52 | i:n | A | A2 | [1, 1, 4] | K*n + n | [K*n + n, K*n + n, 4*K*n + 4*n] |         for j in range(K): | controle gr com teste final
+53 | i:n > j:K | A | A2 | [0, 1, 0] | K*n | [0, K*n, 0] |             if soma_linha == 0.0: | maior f local; ramo do if
+54 | i:n > j:K | A | A2 | [1, 0, 1] | K*n | [K*n, 0, K*n] |                 linha[j] = 1.0 / K | 
+56 | i:n > j:K | A | A2 | [1, 0, 1] | 0 | [0, 0, 0] |                 linha[j] = linha[j] / soma_linha | ramo excluído
+57 | i:n | A | A2 | [0, 0, 1] | n | [0, 0, n] |         U.append(linha) | 
+60 | — | B | B0 | [0, 0, 2] | 1 | [0, 0, 2] |     for iteracao in range(max_iter): | inicialização g1
+60 | — | B | B0 | [1, 1, 4] | I + 1 | [I + 1, I + 1, 4*I + 4] |     for iteracao in range(max_iter): | controle gr com teste final
+68 | iteracao:I | B | B1 | [0, 0, 1] | I | [0, 0, I] |         C = [] | 
+69 | iteracao:I | B | B1 | [0, 0, 2] | I | [0, 0, 2*I] |         for j in range(K): | inicialização g1
+69 | iteracao:I | B | B1 | [1, 1, 4] | I*K + I | [I*K + I, I*K + I, 4*I*K + 4*I] |         for j in range(K): | controle gr com teste final
+70 | iteracao:I > j:K | B | B1 | [1, 0, 1] | I*K | [I*K, 0, I*K] |             numerador = [0.0] * canais | 
+71 | iteracao:I > j:K | B | B1 | [0, 0, 1] | I*K | [0, 0, I*K] |             denominador = 0.0 | 
+73 | iteracao:I > j:K | B | B1 | [0, 0, 2] | I*K | [0, 0, 2*I*K] |             for i in range(N): | inicialização g1
+73 | iteracao:I > j:K | B | B1 | [1, 1, 4] | I*K*n + I*K | [I*K*n + I*K, I*K*n + I*K, 4*I*K*n + 4*I*K] |             for i in range(N): | controle gr com teste final
+74 | iteracao:I > j:K > i:n | B | B1 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 u_m = U[i][j] ** m | 
+75 | iteracao:I > j:K > i:n | B | B1 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 denominador += u_m | 
+82 | iteracao:I > j:K > i:n | B | B1 | [2, 0, 1] | I*K*n | [2*I*K*n, 0, I*K*n] |                 numerador[0] += u_m * X[i][0] | 
+83 | iteracao:I > j:K > i:n | B | B1 | [2, 0, 1] | I*K*n | [2*I*K*n, 0, I*K*n] |                 numerador[1] += u_m * X[i][1] | 
+84 | iteracao:I > j:K > i:n | B | B1 | [2, 0, 1] | I*K*n | [2*I*K*n, 0, I*K*n] |                 numerador[2] += u_m * X[i][2] | 
+86 | iteracao:I > j:K | B | B1 | [0, 0, 1] | I*K | [0, 0, I*K] |             centroide_j = [] | 
+87 | iteracao:I > j:K | B | B1 | [0, 1, 0] | I*K | [0, I*K, 0] |             if denominador == 0.0: | maior f local; ramo do else
+88 | iteracao:I > j:K | B | B1 | [0, 0, 1] | 0 | [0, 0, 0] |                 centroide_j.append(0.0) | ramo excluído
+90 | iteracao:I > j:K | B | B1 | [1, 0, 1] | I*K | [I*K, 0, I*K] |                 centroide_j.append(numerador[0] / denominador) | 
+91 | iteracao:I > j:K | B | B1 | [0, 1, 0] | I*K | [0, I*K, 0] |             if denominador == 0.0: | maior f local; ramo do else
+92 | iteracao:I > j:K | B | B1 | [0, 0, 1] | 0 | [0, 0, 0] |                 centroide_j.append(0.0) | ramo excluído
+94 | iteracao:I > j:K | B | B1 | [1, 0, 1] | I*K | [I*K, 0, I*K] |                 centroide_j.append(numerador[1] / denominador) | 
+95 | iteracao:I > j:K | B | B1 | [0, 1, 0] | I*K | [0, I*K, 0] |             if denominador == 0.0: | maior f local; ramo do else
+96 | iteracao:I > j:K | B | B1 | [0, 0, 1] | 0 | [0, 0, 0] |                 centroide_j.append(0.0) | ramo excluído
+98 | iteracao:I > j:K | B | B1 | [1, 0, 1] | I*K | [I*K, 0, I*K] |                 centroide_j.append(numerador[2] / denominador) | 
+99 | iteracao:I > j:K | B | B1 | [0, 0, 1] | I*K | [0, 0, I*K] |             C.append(centroide_j) | 
+101 | iteracao:I | B | B2 | [0, 0, 1] | I | [0, 0, I] |         U_nova = [] | 
+102 | iteracao:I | B | B2 | [0, 0, 1] | I | [0, 0, I] |         max_diff = 0.0 | 
+111 | iteracao:I | B | B2 | [0, 0, 2] | I | [0, 0, 2*I] |         for i in range(N): | inicialização g1
+111 | iteracao:I | B | B2 | [1, 1, 4] | I*n + I | [I*n + I, I*n + I, 4*I*n + 4*I] |         for i in range(N): | controle gr com teste final
+112 | iteracao:I > i:n | B | B2 | [1, 0, 1] | I*n | [I*n, 0, I*n] |             linha_nova = [0.0] * K | 
+113 | iteracao:I > i:n | B | B2 | [1, 0, 1] | I*n | [I*n, 0, I*n] |             distancias = [0.0] * K | 
+115 | iteracao:I > i:n | B | B2 | [0, 0, 2] | I*n | [0, 0, 2*I*n] |             for j in range(K): | inicialização g1
+115 | iteracao:I > i:n | B | B2 | [1, 1, 4] | I*K*n + I*n | [I*K*n + I*n, I*K*n + I*n, 4*I*K*n + 4*I*n] |             for j in range(K): | controle gr com teste final
+116 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | I*K*n | [0, 0, I*K*n] |                 soma_quadrados = 0.0 | 
+117 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 diff = X[i][0] - C[j][0] | 
+118 | iteracao:I > i:n > j:K | B | B2 | [2, 0, 1] | I*K*n | [2*I*K*n, 0, I*K*n] |                 soma_quadrados += diff * diff | 
+119 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 diff = X[i][1] - C[j][1] | 
+120 | iteracao:I > i:n > j:K | B | B2 | [2, 0, 1] | I*K*n | [2*I*K*n, 0, I*K*n] |                 soma_quadrados += diff * diff | 
+121 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 diff = X[i][2] - C[j][2] | 
+122 | iteracao:I > i:n > j:K | B | B2 | [2, 0, 1] | I*K*n | [2*I*K*n, 0, I*K*n] |                 soma_quadrados += diff * diff | 
+123 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 distancias[j] = soma_quadrados ** 0.5 | 
+131 | iteracao:I > i:n | B | B2 | [0, 0, 2] | I*n | [0, 0, 2*I*n] |             for j in range(K): | inicialização g1
+131 | iteracao:I > i:n | B | B2 | [1, 1, 4] | I*K*n + I*n | [I*K*n + I*n, I*K*n + I*n, 4*I*K*n + 4*I*n] |             for j in range(K): | controle gr com teste final
+132 | iteracao:I > i:n > j:K | B | B2 | [0, 1, 0] | I*K*n | [0, I*K*n, 0] |                 if distancias[j] == 0.0: | guarda sem disparo; ramo com break fora do regime completo
+133 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | 0 | [0, 0, 0] |                     linha_nova[j] = 1.0 | ramo excluído
+134 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 2] | 0 | [0, 0, 0] |                     for k in range(K): | ramo excluído (inicialização g1)
+134 | iteracao:I > i:n > j:K | B | B2 | [1, 1, 4] | 0 | [0, 0, 0] |                     for k in range(K): | ramo excluído (controle gr com teste final)
+135 | iteracao:I > i:n > j:K > k:K | B | B2 | [0, 1, 0] | 0 | [0, 0, 0] |                         if k != j: | ramo excluído (maior f local; ramo do if)
+136 | iteracao:I > i:n > j:K > k:K | B | B2 | [0, 0, 1] | 0 | [0, 0, 0] |                             linha_nova[k] = 0.0 | ramo excluído
+137 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 0] | 0 | [0, 0, 0] |                     break | ramo excluído (transferência de controle)
+139 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | I*K*n | [0, 0, I*K*n] |                 soma_dist = 0.0 | 
+140 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 2] | I*K*n | [0, 0, 2*I*K*n] |                 for k in range(K): | inicialização g1
+140 | iteracao:I > i:n > j:K | B | B2 | [1, 1, 4] | I*K**2*n + I*K*n | [I*K**2*n + I*K*n, I*K**2*n + I*K*n, 4*I*K**2*n + 4*I*K*n] |                 for k in range(K): | controle gr com teste final
+141 | iteracao:I > i:n > j:K > k:K | B | B2 | [0, 1, 1] | I*K**2*n | [0, I*K**2*n, I*K**2*n] |                     d_k = distancias[k] if distancias[k] > 0.0 else 1e-10 | 
+142 | iteracao:I > i:n > j:K > k:K | B | B2 | [1, 0, 1] | I*K**2*n | [I*K**2*n, 0, I*K**2*n] |                     razao = distancias[j] / d_k | 
+143 | iteracao:I > i:n > j:K > k:K | B | B2 | [4, 0, 1] | I*K**2*n | [4*I*K**2*n, 0, I*K**2*n] |                     soma_dist += razao ** (2.0 / (m - 1.0)) | 
+145 | iteracao:I > i:n > j:K | B | B2 | [1, 1, 1] | I*K*n | [I*K*n, I*K*n, I*K*n] |                 pertinencia = 1.0 / soma_dist if soma_dist > 0.0 else (1.0 / K) | 
+146 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | I*K*n | [0, 0, I*K*n] |                 linha_nova[j] = pertinencia | 
+148 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                 diff_u = pertinencia - U[i][j] | 
+149 | iteracao:I > i:n > j:K | B | B2 | [0, 1, 0] | I*K*n | [0, I*K*n, 0] |                 if diff_u < 0: | maior f local; ramo do if
+150 | iteracao:I > i:n > j:K | B | B2 | [1, 0, 1] | I*K*n | [I*K*n, 0, I*K*n] |                     diff_u = -diff_u | 
+151 | iteracao:I > i:n > j:K | B | B2 | [0, 1, 0] | I*K*n | [0, I*K*n, 0] |                 if diff_u > max_diff: | maior f local; ramo do if
+152 | iteracao:I > i:n > j:K | B | B2 | [0, 0, 1] | I*K*n | [0, 0, I*K*n] |                     max_diff = diff_u | 
+154 | iteracao:I > i:n | B | B2 | [0, 0, 1] | I*n | [0, 0, I*n] |             U_nova.append(linha_nova) | 
+157 | iteracao:I | B | B0 | [0, 0, 1] | I | [0, 0, I] |         U = U_nova | 
+159 | iteracao:I | B | B0 | [0, 1, 0] | I | [0, I, 0] |         if max_diff < epsilon: | guarda sem disparo; ramo com break fora do regime completo
+160 | iteracao:I | B | B0 | [0, 0, 0] | 0 | [0, 0, 0] |             print(f"-> Convergiu na iteração {iteracao}!") | ramo excluído (literal ou chamada excluída pela convenção)
+161 | iteracao:I | B | B0 | [0, 0, 0] | 0 | [0, 0, 0] |             break | ramo excluído (transferência de controle)
+164 | — | A | A3 | [0, 0, 1] | 1 | [0, 0, 1] |     pixels_segmentados_lista = [] | 
+165 | — | A | A3 | [0, 0, 2] | 1 | [0, 0, 2] |     for i in range(N): | inicialização g1
+165 | — | A | A3 | [1, 1, 4] | n + 1 | [n + 1, n + 1, 4*n + 4] |     for i in range(N): | controle gr com teste final
+166 | i:n | A | A3 | [0, 0, 1] | n | [0, 0, n] |         maior_pertinencia = -1.0 | 
+167 | i:n | A | A3 | [0, 0, 1] | n | [0, 0, n] |         cluster_vencedor = 0 | 
+168 | i:n | A | A3 | [0, 0, 2] | n | [0, 0, 2*n] |         for j in range(K): | inicialização g1
+168 | i:n | A | A3 | [1, 1, 4] | K*n + n | [K*n + n, K*n + n, 4*K*n + 4*n] |         for j in range(K): | controle gr com teste final
+169 | i:n > j:K | A | A3 | [0, 1, 0] | K*n | [0, K*n, 0] |             if U[i][j] > maior_pertinencia: | maior f local; ramo do if
+170 | i:n > j:K | A | A3 | [0, 0, 1] | K*n | [0, 0, K*n] |                 maior_pertinencia = U[i][j] | 
+171 | i:n > j:K | A | A3 | [0, 0, 1] | K*n | [0, 0, K*n] |                 cluster_vencedor = j | 
+173 | i:n | A | A3 | [1, 0, 1] | n | [n, 0, n] |         cor = paleta_cores[cluster_vencedor % len(paleta_cores)] | 
+174 | i:n | A | A3 | [0, 0, 4] | n | [0, 0, 4*n] |         pixels_segmentados_lista.append((cor[0], cor[1], cor[2])) | 
+177 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     imagem_final = Image.new("RGB", (largura, altura)) | 
+178 | — | A | A0 | [0, 0, 1] | 1 | [0, 0, 1] |     imagem_final.putdata(pixels_segmentados_lista) | 
+180 | — | A | A0 | [0, 0, 3] | 1 | [0, 0, 3] |     return C, U, imagem_final | avaliação da expressão de retorno
+
+A0 = [0, 0, 11] (Delta)
+A1 = [4*n + 1, n + 1, 9*n + 7] (Beta, Delta)
+A2 = [5*K*n + 3*n + 1, 3*K*n + 3*n + 1, 13*K*n + 19*n + 7] (Alpha, Beta, Delta)
+A3 = [K*n + 3*n + 1, 2*K*n + 2*n + 1, 6*K*n + 17*n + 7] (Alpha, Beta, Delta)
+B0 = [I + 1, 2*I + 1, 5*I + 6] (Delta)
+B1 = [9*I*K*n + 6*I*K + I, I*K*n + 5*I*K + I, 9*I*K*n + 17*I*K + 7*I] (Alpha, Gamma, Delta)
+B2 = [6*I*K**2*n + 16*I*K*n + 5*I*n + I, 2*I*K**2*n + 7*I*K*n + 3*I*n + I, 7*I*K**2*n + 28*I*K*n + 19*I*n + 8*I] (Theta, Alpha, Beta, Delta)
+Subtotal Grupo A = [6*K*n + 10*n + 3, 5*K*n + 6*n + 3, 19*K*n + 45*n + 32]
+Subtotal Grupo B = [6*I*K**2*n + 25*I*K*n + 6*I*K + 5*I*n + 3*I + 1, 2*I*K**2*n + 8*I*K*n + 5*I*K + 3*I*n + 4*I + 1, 7*I*K**2*n + 37*I*K*n + 17*I*K + 19*I*n + 20*I + 6]
+Grupo B fixo = [1, 1, 6]
+Grupo B por iteração = [6*K**2*n + 25*K*n + 6*K + 5*n + 3, 2*K**2*n + 8*K*n + 5*K + 3*n + 4, 7*K**2*n + 37*K*n + 17*K + 19*n + 20]
+O(n,K,I) = 6*I*K**2*n + 25*I*K*n + 6*I*K + 5*I*n + 3*I + 6*K*n + 10*n + 4
+C(n,K,I) = 2*I*K**2*n + 8*I*K*n + 5*I*K + 3*I*n + 4*I + 5*K*n + 6*n + 4
+A(n,K,I) = 7*I*K**2*n + 37*I*K*n + 17*I*K + 19*I*n + 20*I + 19*K*n + 45*n + 38
+f(n,K,I) = 15*I*K**2*n + 70*I*K*n + 28*I*K + 27*I*n + 27*I + 30*K*n + 61*n + 46
+f coletado por escopo = (15*I)*K**2*n + (70*I + 30)*K*n + (27*I + 61)*n + (28*I)*K + (27*I + 46)
+
+=== Diferença Missão − Baseline derivado ===
+Delta_O = -8*I*K*n - 4*I*K
+Delta_C = -8*I*K*n - 4*I*K
+Delta_A = -36*I*K*n - 18*I*K
+Delta_f = -52*I*K*n - 26*I*K
+Alpha (K*n): [-8*I, -8*I, -36*I]
+Gamma (K): [-4*I, -4*I, -18*I]
+
+=== Confronto com a referência independente do template ===
+f_Base oficial = 15*I*K**2*n + 122*I*K*n + 54*I*K + 27*I*n + 27*I + 30*K*n + 61*n + 43
+Baseline derivado − oficial = 3
+Expressão de retorno = [0, 0, 3]
+Se excluída a expressão de retorno, a diferença seria 0.

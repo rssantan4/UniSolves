@@ -1,0 +1,366 @@
+% Template oficial do Crédito 3, preenchido pela Equipe 10.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper, margin=2.0cm]{geometry}
+\usepackage{fontspec}
+\usepackage[portuguese, provide=*]{babel}
+\babelprovide[import]{portuguese}
+\babelprovide[import]{english}
+\babelfont{rm}[Path=fontes/, Extension=.ttf,
+  UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]{NotoSans}
+\usepackage{enumitem}
+\setlist[itemize]{label=-,itemsep=2pt,topsep=4pt}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{corDelta}{RGB}{230,242,255}
+\definecolor{corBeta}{RGB}{230,255,230}
+\definecolor{corGamma}{RGB}{255,245,220}
+\definecolor{corAlpha}{RGB}{255,230,230}
+\definecolor{corTheta}{RGB}{242,225,255}
+\definecolor{corGrupo}{RGB}{235,235,235}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcommand{\dado}[1]{\csname foca:#1\endcsname}
+\newcommand{\escopo}[2]{\colorbox{#1}{$\displaystyle #2$}}
+\input{dados_foca.tex}
+
+\title{\textbf{Universidade do Estado da Bahia -- UNEB} \\
+Departamento de Ciências Exatas e da Terra -- DCET \\
+\large Engenharia de Programas (2026.2) -- Prof. Dr. Diego Gervasio Frias Suarez}
+\author{\normalsize\textbf{Relatório Técnico -- Crédito 3: Avaliação Analítica \textit{Bottom-Up} (Método F.O.C.A.)} \\
+\normalsize\textbf{Equipe 10 -- Anti-team} -- \textbf{Missão 4: Loop Unrolling (Força Bruta)} \\
+\normalsize Rafael Souza Santana, Felipe dos Santos e Luiz Carlos dos Santos Ferreira Sacramento}
+\date{\strut}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A Missão 4 desenrola três laços RGB do Fuzzy C-Means (FCM) oficial v3.
+Um auditor Python com AST e SymPy deriva o custo em primitivas F.O.C.A. de dentro para fora, separando inicialização e finalização (Grupo A) do regime iterativo e seu controle (Grupo B).
+A contagem tem cinco termos espaciais em $1$, $n$, $K$, $nK$ e $nK^2$.
+O desenrolamento remove $26I(2nK+K)$ primitivas e preserva o termo dominante.
+A projeção por mínimos quadrados de cinco para quatro termos torna negativo o coeficiente de $n$.
+As superfícies normalizadas pela média compartilham a tendência crescente, com desvios maiores nas configurações em que o número histórico de iterações difere da referência fixa.
+O ganho em primitivas excede o ganho em tempo do núcleo medido no Crédito 2.
+\end{abstract}
+
+\section{Introdução e Convenções Oficiais de Contagem F.O.C.A. (\texorpdfstring{$F=0$}{F = 0})}
+
+O FCM atualiza centroides e pertinências de $n$ pixels a $K$ clusters.
+A Missão 4 atua em dois blocos do Grupo B, em três laços de três canais.
+As instruções de cada corpo passam a ser executadas explicitamente na ordem R, G, B.
+A montagem do centroide conserva um teste de denominador por canal.
+A inicialização, a convergência, as proteções numéricas e a colorização seguem o \texttt{FCM\_PURO\_v3.py}.
+
+\subsection{Regras Estruturais Aplicadas (Padrão Crédito 1)}
+
+\begin{itemize}
+\item \textbf{Laços.} No Crédito 1, a gestão atribui $g_1=[0,0,2]$ à entrada e $g_r=[1,1,4]$ a cada passo de controle, na ordem $[O,C,A]$.
+O teste adicional de saída integra a convenção mesmo quando $L=0$.
+Para $L$ repetições de um corpo $B$, a expansão é $g_1+(L+1)g_r+LB$.
+\item \textbf{Instruções.} Atribuições custam $1A$ por destino.
+Operações aritméticas custam $1O$ e atribuições aumentadas contam ainda $1A$.
+Comparações e conectivos booleanos custam $1C$ por operador.
+O custo do índice é o das expressões que o compõem.
+Replicar uma lista constante custa $1O$ além da avaliação do multiplicador.
+Listas e tuplas dinâmicas com $k$ itens acrescentam $k+1$ e $k$ alocações, respectivamente, ao custo de seus itens.
+Literais constantes e listas vazias têm custo de expressão zero.
+\item \textbf{Chamadas.} \texttt{append} soma $1A$ ao argumento, \texttt{putdata} conta $1A$, \texttt{float} e \texttt{int} somam $1O$, e \texttt{abs} soma $1O+1C$.
+A chamada \texttt{random.random()} custa $1O+1A$ no prompt.
+A linha \texttt{val = random.random()} totaliza $1O+2A$ com a atribuição, reconciliando a anotação do template.
+As chamadas \texttt{print}, \texttt{len}, \texttt{list}, \texttt{Image.new} e \texttt{img.getdata} são excluídas como operações de I/O ou metadados.
+Atribuições que recebem seus resultados seguem a regra usual.
+\end{itemize}
+
+O modelo de laço coincide com o material \textit{Contagem de Primitivas na Gestão de Laços Iterativos em Python} do Crédito 1.
+O prompt do Crédito 3 especifica a abertura local das operações.
+Na lista de exercícios do Crédito 1, alguns enunciados incluem leituras de variáveis e células ou tratam \texttt{append} como função.
+Na v3 prevalecem as regras locais do prompt, que abrem \texttt{append} em alocação e cobram as expressões dos índices.
+
+\subsection{Grade Experimental da Equipe (Crédito 2)}
+
+A campanha \texttt{coleta\_unificada\_20261104\_v2} reúne $2.700$ medidas de três imagens, duas versões e 30 repetições por configuração.
+As 90 séries foram homologadas com filtro P5--P95 e CV filtrado máximo de $0{,}013946$. O Unrolling foi mais rápido nos 45 pares e cada combinação imagem--versão teve um ajuste empírico.
+São cinco tamanhos $n\in\{256,576,1024,2304,4096\}$ com $\bar n=1651{,}2$, cruzados com $K\in\{2,3,4\}$, $\bar K=3$ e $\overline{K^2}=29/3$.
+A bancada fixa a semente em 42.
+Usamos I1 como referência, com $I=\dado{Iref}$, mediana das 15 contagens registradas e comum às duas versões.
+As medianas de I2 e I3 são $\dado{IrefI2}$ e $\dado{IrefI3}$.
+A análise complementar usa também o $I$ observado em cada configuração.
+
+\section{Mapeamento Cromático e Auditoria \textit{Bottom-Up} por\texorpdfstring{\\}{ }Regime Temporal (\texorpdfstring{$1$ vs. $I$}{1 vs. I})}
+
+O auditor lê o AST de \texttt{fcm\_processar\_imagem} em arquivos externos. A pilha de laços resolve os limites $n$, $K$ e $I$, além de \texttt{canais = 3}. Cada contribuição de linha é o vetor local ponderado pela frequência. O log reproduz código, linhas, escopos e subtotais, inclusive caminhos excluídos. O bloco \texttt{MAIN} fica fora do perímetro.
+
+As cores indicam a maior ordem espacial de cada bloco.
+Na Tabela~\ref{tab:foca_missao}, as ordens inferiores são mantidas nas expressões.
+\begin{center}
+\escopo{corDelta}{\delta\colon 1}\quad
+\escopo{corBeta}{\beta_0\colon n}\quad
+\escopo{corGamma}{\gamma\colon K}\quad
+\escopo{corAlpha}{\alpha_0\colon nK}\quad
+\escopo{corTheta}{\theta\colon nK^2}
+\end{center}
+
+\begin{table}[htbp]
+\centering
+\caption{Auditoria da Missão 4 por bloco. B0, B1 e B2 já incluem a frequência.}
+\label{tab:foca_missao}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.27}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}cYYY@{}}
+\toprule
+\textbf{Regime / Bloco Estrutural} & \textbf{Escopo} & \textbf{Operações $O$} & \textbf{Comparações $C$} & \textbf{Alocações $A$} \\
+\midrule
+\rowcolor{corDelta}
+\textbf{A0.} Setup + Entrada/Saída & $1$ & \dado{blocoA0} \\
+\rowcolor{corBeta}
+\textbf{A1.} Extração RGB ($X$) & $n$ & \dado{blocoA1} \\
+\rowcolor{corAlpha}
+\textbf{A2.} Inicialização de $U$ & $nK$ & \dado{blocoA2} \\
+\rowcolor{corAlpha}
+\textbf{A3.} Colorização final (argmax) & $nK$ & \dado{blocoA3} \\
+\rowcolor{corGrupo}
+\textbf{Subtotal Grupo A} & $\times 1$ & \dado{grupoA} \\
+\midrule
+\rowcolor{corDelta}
+\textbf{B0.} Passo e controle & $1, I$ & \dado{blocoB0} \\
+\rowcolor{corAlpha}
+\textbf{B1.} Atualização dos centroides & $InK$ & \dado{blocoB1} \\
+\rowcolor{corTheta}
+\textbf{B2.} Distâncias e pertinências & $InK^2$ & \dado{blocoB2} \\
+\rowcolor{corGrupo}
+\textbf{Subtotal B por iteração} & $\times I$ & \dado{grupoBIteracao} \\
+\rowcolor{corGrupo}
+\textbf{Parcela fixa de B} & $\times 1$ & \dado{grupoBFixo} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+B0 soma $g_1+g_r=[1,1,6]$ fixo aos $I$ passos com o custo do corpo.
+O auditor soma o teste e o vetor do ramo de maior $O+C+A$, com preferência pelo primeiro em caso de empate.
+Essa é uma convenção estática por bloco. Em execuções reais, os máximos locais dependem dos dados.
+A contagem inclui os testes das guardas de convergência e de distância nula e segue o caminho que completa os laços.
+Quando disparada, a guarda de distância nula pode escrever a pertinência unitária, zerar as demais e interromper o laço.
+Os testes das ternárias incluem o piso de distância $10^{-10}$ para a divisão e a escolha entre dois ramos com uma divisão na pertinência.
+
+\subsection{Memória de Cálculo dos Três Laços RGB}
+
+Para $L=3$, o Puro soma a gestão $g_1+4g_r=[4,4,18]$ a três execuções do corpo $B$. A Missão mantém $3B$.
+
+\begin{itemize}
+\item \textbf{B1, numerador.} Em \texttt{numerador[c] += u\_m * X[i][c]}, a multiplicação e o \texttt{+=} somam $2O$, e a escrita soma $1A$.
+Logo, $B=[2,0,1]$ e a frequência externa é $InK$.
+\item \textbf{B1, centroide.} Cada canal testa \texttt{denominador == 0.0} ($1C$).
+O ramo zero faz \texttt{append} de literal ($1A$).
+O ramo da divisão custa $1O+1A$ e é o maior, com corpo $[1,1,1]$.
+A Missão preserva as três verificações e a frequência externa é $IK$.
+\item \textbf{B2, distância.} \texttt{diff = X[i][c] - C[j][c]} custa $1O+1A$.
+\texttt{soma\_quadrados += diff * diff} soma $2O+1A$.
+Logo, $B=[3,0,2]$ e a frequência externa é $InK$.
+\end{itemize}
+
+Para reproduzir a contagem automática por ocorrência, somamos as contribuições das linhas indicadas no CSV de auditoria e dividimos pela frequência externa de cada bloco.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}lYYYY@{}}
+\toprule
+\textbf{Laço RGB} & \textbf{Linhas Puro / Missão} & \textbf{Manual Puro $\to$ Missão} & \textbf{AST Puro $\to$ Missão} & \textbf{Total Puro $\to$ Missão} \\
+\midrule
+Numerador & \dado{linhasNumeradorBase} / \dado{linhasNumeradorMissao} & $[10,4,21]\to[6,0,3]$ & $\dado{astNumeradorBase}\to\dado{astNumeradorMissao}$ & $35\to9$ \\
+Centroide & \dado{linhasCentroideBase} / \dado{linhasCentroideMissao} & $[7,7,21]\to[3,3,3]$ & $\dado{astCentroideBase}\to\dado{astCentroideMissao}$ & $35\to9$ \\
+Distância & \dado{linhasDistanciaBase} / \dado{linhasDistanciaMissao} & $[13,4,24]\to[9,0,6]$ & $\dado{astDistanciaBase}\to\dado{astDistanciaMissao}$ & $41\to15$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Os seis vetores coincidem, com diferença local $[-4,-4,-18]$ por bloco. Testes isolados confirmam o cálculo, e os de equivalência cobrem proteções contra divisão por zero.
+
+\section{Integração Algébrica de 5 Termos e Confronto com\texorpdfstring{\\}{ }o Baseline Oficial}
+
+As componentes abaixo resultam da soma dos blocos.
+Em cada expressão, o coeficiente de um monômio espacial é afim em $I$.
+\begin{align*}
+O_{\text{Base}} &= \dado{baseO} \\
+C_{\text{Base}} &= \dado{baseC} \\
+A_{\text{Base}} &= \dado{baseA} \\[3pt]
+O_{\text{Missão}} &= \dado{missaoO} \\
+C_{\text{Missão}} &= \dado{missaoC} \\
+A_{\text{Missão}} &= \dado{missaoA}
+\end{align*}
+\begin{align*}
+f_{\text{oficial}} &= \dado{oficialf} \\
+f_{\text{Base}} &= \dado{basef} \\
+f_{\text{Missão}} &= \boxed{\dado{missaof}}
+\end{align*}
+
+A diferença de $\dado{gapOficial}$ primitivas está na constante do Grupo A. Na linha 169 do Puro, o comando \texttt{return} tem custo próprio zero e a tupla dinâmica \texttt{(C, U, imagem\_final)} custa $3A$.
+Omitir essa parcela como hipótese de conferência dá $f_{\text{Base}}-3=f_{\text{oficial}}$.
+A referência fornece o total polinomial. As duas derivações incluem a tupla e sua parcela se cancela em $\Delta_f$.
+
+\begin{table}[htbp]
+\centering
+\caption{Coeficientes dos cinco termos em função de $I$ e avaliados em $I=\dado{Iref}$ (I1).}
+\label{tab:delta_foca}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}lYYYYY@{}}
+\toprule
+\textbf{Modelo analítico} & $\theta\ (nK^2)$ & $\alpha_0\ (nK)$ & $\beta_0\ (n)$ & $\gamma\ (K)$ & $\delta\ (1)$ \\
+\midrule
+Baseline oficial & \dado{coefOficial} \\
+Baseline derivado & \dado{coefBase} \\
+Missão & \dado{coefMissao} \\
+\midrule
+Baseline oficial avaliado & \dado{coefOficialRef} \\
+Baseline derivado avaliado & \dado{coefBaseRef} \\
+Missão avaliada & \dado{coefMissaoRef} \\
+\midrule
+$\Delta f$ (Missão $-$ derivado) & \dado{coefDelta} \\
+$\Delta f$ avaliado & \dado{coefDeltaRef} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A subtração vetorial confirma a hipótese manual.
+\begin{align*}
+\Delta_O = \Delta_C &= \dado{deltaO}, \\
+\Delta_A &= \dado{deltaA}, \\
+\Delta_f &= \dado{deltaf} = -26I(2nK+K).
+\end{align*}
+Somente os termos $InK$ e $IK$ mudam.
+A subtração em relação à referência oficial daria $\Delta_f+3$ pela diferença na constante fixa.
+Os custos ainda têm ordem dominante $\Theta(InK^2)$ no regime iterativo.
+
+\section{Ponte de Projeção (\texorpdfstring{$5 \to 4$}{5 para 4} Termos),\texorpdfstring{\\}{ }Normalização pela Média e Gráficos}
+
+Projetamos $K^2$ no espaço gerado por $K$ e $1$ sobre $K\in\{2,3,4\}$ com pesos iguais.
+O erro é $e_K=K^2-c_1K-c_0$.
+As condições $\sum e_K=0$ e $\sum Ke_K=0$ dão
+$9c_1+3c_0=29$ e $29c_1+9c_0=99$.
+Logo, $c_1=6$, $c_0=-25/3$ e os resíduos em ordem crescente de $K$ são $(1/3,-2/3,1/3)$.
+A soma nula desses resíduos preserva o custo médio ao cruzar $K$ com $n$ na grade cartesiana.
+\[
+\alpha_{\text{proj}}=\alpha_0+6\theta,\qquad
+\beta_{\text{proj}}=\beta_0-\tfrac{25}{3}\theta,\qquad
+\gamma_{\text{proj}}=\gamma,\qquad
+\delta_{\text{proj}}=\delta.
+\]
+
+A Tabela~\ref{tab:teoria_exp} confronta a projeção com os ajustes históricos por mínimos quadrados ordinários (MQO) em base centralizada. Os coeficientes brutos estão em primitivas ou segundos por unidade do termo.
+
+\begin{table}[htbp]
+\centering
+\caption{Coeficientes projetados da v3 e ajustes empíricos do Crédito 2, brutos e normalizados (I1, $I=\dado{Iref}$).}
+\label{tab:teoria_exp}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}lYYYY@{}}
+\toprule
+\textbf{Métrica} & $\alpha\ (nK)$ & $\beta\ (n)$ & $\gamma\ (K)$ & $\delta\ (1)$ \\
+\midrule
+\rowcolor{corGrupo}
+\multicolumn{5}{@{}l@{}}{\textbf{FCM Puro}} \\
+Teoria projetada bruta & \dado{coefPuroProj} \\
+Experimento bruto & \dado{coefPuroExp} \\
+Teoria projetada normalizada & \dado{coefPuroProjNorm} \\
+Experimento normalizado & \dado{coefPuroExpNorm} \\
+\midrule
+\rowcolor{corGrupo}
+\multicolumn{5}{@{}l@{}}{\textbf{Loop Unrolling}} \\
+Teoria projetada bruta & \dado{coefMissaoProj} \\
+Experimento bruto & \dado{coefMissaoExp} \\
+Teoria projetada normalizada & \dado{coefMissaoProjNorm} \\
+Experimento normalizado & \dado{coefMissaoExpNorm} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Em cada variante, as médias das 15 configurações da grade cartesiana são
+\[
+\bar f=\theta\bar n\,\overline{K^2}+\alpha_0\bar n\bar K
++\beta_0\bar n+\gamma\bar K+\delta,\qquad
+\bar T=\tfrac{1}{15}\sum_{n,K}T(n,K).
+\]
+No Puro, $\bar f=\dado{fBarPuro}$ e $\bar T=\dado{TBarPuro}$ s. No Unrolling, $\bar f=\dado{fBarMissao}$ e $\bar T=\dado{TBarMissao}$ s.
+As médias ajustadas coincidem com as observadas na precisão exibida, pois o intercepto do MQO zera a soma dos resíduos.
+Os gráficos em I1 ($I=\dado{Iref}$) usam $\hat f=f/\bar f$ do polinômio completo e $\hat T=T/\bar T$ dos tempos filtrados. Ambas têm média unitária.
+
+\subsection{Gráficos Comparativos Normalizados pela Média (\texorpdfstring{$\hat f(n,K)$ vs. $\hat T(n,K)$}{f vs. T})}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.88\linewidth]{figuras/fig1_curvas_2D_por_K.png}
+\caption{Curvas por número de clusters $K$ na Missão 4, para I1 com $I=\dado{Iref}$.}
+\label{fig:por-k}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.88\linewidth]{figuras/fig2_curvas_2D_por_n.png}
+\caption{Curvas por tamanho de imagem $n$ na malha $K=2,3,4$.}
+\label{fig:por-n}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/fig3_superficie_3D_foca.png}
+\caption{Superfícies normalizadas e resíduos ponto a ponto na grade. O resíduo usa como unidade a diferença na escala normalizada pela média.}
+\label{fig:superficie}
+\end{figure}
+
+\section{Discussão Física e Conclusões\texorpdfstring{\\}{ }(Teoria F.O.C.A. vs. Microarquitetura)}
+
+\paragraph{Explicação analítica do coeficiente $\beta$.}
+Em $I=\dado{Iref}$, $\beta_0=\dado{betaOrigem}>0$ em ambas as versões.
+A projeção desloca o coeficiente em $-25\theta/3$, dando $\beta_{\text{proj}}=\dado{betaProj}<0$.
+O deslocamento é o mesmo nas duas variantes, pois os laços removidos não afetam $\beta_0$ ou $\theta$.
+O ajuste do Crédito 2 também tem $\beta_T<0$.
+O termo quadrático omitido oferece uma explicação para a inversão de sinal.
+A projeção preserva $\gamma$ positivo na teoria e os ajustes históricos exibem $\gamma_T<0$. O sinal de $\gamma_T$ e a magnitude dos resíduos dependem da superfície de tempo efetiva.
+
+\paragraph{Aderência das superfícies normalizadas.}
+Em I1, a Missão tem desvio absoluto médio $\dado{maeMissao}$ e RMSE $\dado{rmseMissao}$ na escala normalizada, com correlação de Pearson $\dado{rMissao}$.
+No Puro, o desvio absoluto médio é $\dado{maePuro}$.
+As curvas crescem com $n$ e $K$, com os maiores desvios na região de maior custo (Figuras~\ref{fig:por-k} a~\ref{fig:superficie}).
+O maior desvio absoluto na Missão é $\dado{maxMissao}$ no par $(4096,4)$, cujo registro de convergência contém $25$ iterações.
+Ao usar as contagens por configuração, os desvios absolutos médios resultam em $\dado{maeEfetivoPuro}$ no Puro e $\dado{maeEfetivoMissao}$ no Unrolling.
+Essa análise complementar usa informação da convergência histórica e, portanto, caracteriza uma comparação condicionada a $I$ observado.
+Os resultados completos, incluindo I2 e I3, estão nas tabelas e figuras do diretório \texttt{resultados}.
+
+\newpage
+\paragraph{Descolamento físico entre $\Delta f$ e $\Delta T$.}
+Em I1 com $I=\dado{Iref}$ fixo, a redução teórica relativa ao Puro varia de $\dado{ganhoFmin}\%$ a $\dado{ganhoFmax}\%$ (média dos pares $\dado{ganhoFmed}\%$).
+A redução de tempo observada em I1 varia de $\dado{ganhoTmin}\%$ a $\dado{ganhoTmax}\%$ (média dos pares $\dado{ganhoTmed}\%$).
+As razões entre médias fornecem reduções de $\dado{ganhoFmedias}\%$ em primitivas e $\dado{ganhoTmedias}\%$ em segundos.
+O F.O.C.A. atribui peso unitário a $O$, $C$ e $A$.
+No CPython, a iteração e o despacho de instruções têm custos distintos dos acessos à lista, aritmética e alocações.
+O desenrolamento elimina a gestão dos três laços RGB, preserva as estruturas de dados e amplia a extensão estática de seus corpos.
+No CPython 3.14.7, a desmontagem estática mostra três instruções \texttt{FOR\_ITER} a menos (17 para 14), enquanto o total de instruções passa de 538 para 617.
+A redução do controle de laços e a ampliação de código podem alterar a predição de desvios e a pressão na cache de instruções (I-Cache).
+A campanha produziu tempos, sem aferições de contadores microarquiteturais.
+
+\paragraph{Perímetro e conclusão.}
+O Crédito 2 mede a chamada do núcleo que recebe $X$ e devolve centroides e pertinências.
+A bancada prepara a imagem RGB e a semente antes do cronômetro, com visualização e traçagem de convergência fora do intervalo medido. A visualização antiga atribui a cada pixel a cor arredondada de seu centroide. A v3 faz a colorização com uma paleta fixa.
+A auditoria v3 cobre a função completa, com extração RGB, proteções numéricas, argmax e construção da imagem final, descontando as chamadas excluídas pelo prompt.
+A comparação estabelece a relação entre dois recortes de custo.
+A identidade de $\Delta_f$ confirma o efeito estrutural da Missão no v3.
+A redução de tempo é evidência histórica do núcleo anterior e a ordem dominante $\Theta(InK^2)$ permanece em ambas as versões.
+
+\paragraph{Fontes e reprodução.}
+O projeto inclui os originais oficiais do Crédito 3, o diff da Missão, o log, os CSVs, os testes e os hashes dos insumos.
+O \href{https://github.com/rssantan4/UniSolves/tree/97dd53c561566b3d6360d9b46ad83970c16221e5/EngenariadeProgramas/FCM_Credito2_Missao4}{projeto publicado do Crédito 2 no commit \texttt{97dd53c}} contém a campanha experimental, a bancada e o relatório anterior.
+O \href{https://github.com/rssantan4/UniSolves/tree/main/EngenariadeProgramas/FCM_Credito3_Missao4}{projeto do Crédito 3 — Anti-team} está no repositório UniSolves.
+
+\end{document}

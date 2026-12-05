@@ -1,0 +1,29 @@
+{
+  "arquivo_base": "FCM_PURO_v3.py",
+  "arquivo_auditado": "fcm_missao.py",
+  "polinomio_f_base": "15*I*K**2*n + 122*I*K*n + 54*I*K + 27*I*n + 27*I + 30*K*n + 61*n + 46",
+  "polinomio_f_missao": "15*I*K**2*n + 70*I*K*n + 28*I*K + 27*I*n + 27*I + 30*K*n + 61*n + 46",
+  "delta_f": "-52*I*K*n - 26*I*K",
+  "coeficientes_f": {
+    "theta_nK2": {
+      "c_iter": 15,
+      "c_fixo": 0
+    },
+    "alpha0_nK": {
+      "c_iter": 70,
+      "c_fixo": 30
+    },
+    "beta0_n": {
+      "c_iter": 27,
+      "c_fixo": 61
+    },
+    "gamma0_K": {
+      "c_iter": 28,
+      "c_fixo": 0
+    },
+    "delta0_1": {
+      "c_iter": 27,
+      "c_fixo": 46
+    }
+  }
+}

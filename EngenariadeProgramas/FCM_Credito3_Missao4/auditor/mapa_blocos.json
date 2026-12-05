@@ -1,0 +1,23 @@
+{
+  "referencia_baseline": {
+    "arquivo": "template_relatorio_credito_3_versao_alunos.tex",
+    "sha256_codigo": "aa49d8a31602be60460b16d5bb451271067804b3ccbcaadb92d07ea91a539a06",
+    "polinomio_f": "15*I*n*K**2 + (122*I + 30)*n*K + (27*I + 61)*n + 54*I*K + (27*I + 43)"
+  },
+  "por_sha256": {
+    "aa49d8a31602be60460b16d5bb451271067804b3ccbcaadb92d07ea91a539a06": {
+      "A1": [[22, 24]],
+      "A2": [[43, 57]],
+      "A3": [[153, 163]],
+      "B1": [[68, 91]],
+      "B2": [[93, 143]]
+    },
+    "db5b6555ffb93b6565a1c786117df7e8451e8989d39759307a30f035806c70b8": {
+      "A1": [[22, 24]],
+      "A2": [[43, 57]],
+      "A3": [[164, 174]],
+      "B1": [[68, 99]],
+      "B2": [[101, 154]]
+    }
+  }
+}

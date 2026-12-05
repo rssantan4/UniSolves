@@ -1,0 +1,45 @@
+{
+  "modelo": "alpha*n*K + beta*n + gamma*K + delta",
+  "todas_homologadas": true,
+  "politica": "Malha completa homologada ou ajuste oficial bloqueado.",
+  "series_ajuste": 15,
+  "coeficientes": {
+    "alpha": 2.1872253239056335e-05,
+    "beta": -3.422299430767619e-05,
+    "gamma": -0.0023412154635456886,
+    "delta": 0.0028099010079803977
+  },
+  "r2": 0.9364217456028597,
+  "posto": 4,
+  "status": "AJUSTADO EM MALHA HOMOLOGADA; adequacao preditiva nao presumida",
+  "condicao": 43438.18792106417,
+  "condicao_centralizada": 1.0000000000000002,
+  "rmse": 0.015065991289977572,
+  "erro_relativo_maximo": 0.7523551135104424,
+  "mape": 0.3219942704005879,
+  "diagnostico_nk2": {
+    "apenas_diagnostico": true,
+    "termos": [
+      "n*K^2",
+      "n*K",
+      "n",
+      "K",
+      "1"
+    ],
+    "coeficientes": [
+      9.690222401330639e-06,
+      -3.6269081168927436e-05,
+      4.652885903674561e-05,
+      -0.002341215463545816,
+      0.0028099010079808556
+    ],
+    "posto": 5,
+    "r2": 0.9639290559926645
+  },
+  "avisos": [
+    "CV mede estabilidade; nao mede adequacao do modelo.",
+    "Coeficientes conjuntos nao sao tempos fisicos independentes.",
+    "I varia com a entrada; modelo omite I e termo n*K^2. Nao extrapolar.",
+    "Condicionamento depende da base; centralizacao nao altera a familia ajustada."
+  ]
+}

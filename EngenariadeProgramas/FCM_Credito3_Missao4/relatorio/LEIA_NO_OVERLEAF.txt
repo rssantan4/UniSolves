@@ -1,0 +1,8 @@
+Relatório Crédito 3 – F.O.C.A. | Equipe 10, Anti-team
+
+No Overleaf, crie um projeto importando este ZIP. Selecione XeLaTeX
+como compilador, confira que o documento principal é main.tex e compile.
+
+As tabelas e expressões vêm de dados_foca.tex. As três figuras e a família
+Noto Sans (licença em fontes/OFL.txt) acompanham o pacote. O projeto pode
+ser compilado localmente com XeLaTeX (duas passagens) ou Tectonic.

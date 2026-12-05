@@ -1,0 +1,58 @@
+Crédito 3 | Anti-team | validação final em 05/12/2026
+
+Ambiente de reprodução
+  CPython 3.14.7, dependências conforme requirements.txt
+  python -m pip check: nenhuma dependência inconsistente
+
+Suíte
+  python -B -m pytest -q -p no:cacheprovider
+  65 testes aprovados: 32 do auditor, 2 de subtotais manuais,
+  16 da equivalência v3, 12 da integração histórica e 3 do gerador manual.
+  Pillow 12.3.0 emite aviso de depreciação para Image.getdata()
+  nas duas versões. O comportamento do baseline oficial foi preservado.
+
+Auditoria e evidências
+  As cinco fontes oficiais coincidem com os anexos e com o manifesto
+  SHA-256. Também conferem os dois arquivos em src/.
+  Os quatro artefatos do auditor foram regenerados byte a byte,
+  inclusive stdout idêntico a auditoria_foca_log.txt.
+  Os sete subtotais e os vetores locais dos três blocos nas duas
+  versões conferem com a memória manual.
+  Os 16 arquivos do snapshot, incluindo os metadados sanitizados,
+  são idênticos aos blobs de 97dd53c561566b3d6360d9b46ad83970c16221e5,
+  conferido como a referência pública de main. Os sete SHA-256
+  adicionais do manifesto também conferem com o mesmo commit.
+
+Gerador configurado
+  COEF_MANUAIS é idêntico ao JSON do auditor. Os 15 tempos e quatro
+  coeficientes experimentais conferem com os arquivos históricos.
+  A Tabela 3 coincide numericamente com o fluxo automatizado.
+  A diferença máxima foi de 5,46 × 10^-12 no beta projetado bruto,
+  pelo arredondamento do ajuste com np.polyfit.
+  Os dados das três figuras coincidem na grade, incluindo as 15 células
+  do mapa de resíduos. As três imagens foram geradas em diretório temporário.
+
+PDF e pacote Overleaf
+  Compilação independente do ZIP com Tectonic 0.17.0 em diretório isolado.
+  Sete páginas e três figuras inspecionadas. Texto e renderização das
+  páginas recompiladas coincidem com o PDF entregue.
+  Os 11 itens do ZIP conferem byte a byte com as fontes locais.
+  PDF SHA-256 b180c4e4174e1c916d87ee95e77bff15feea461428093d0b1052bba264c746e9
+  ZIP SHA-256 ee09c2377c3c298236769cb45b880781778a74913b0d832ba584f799b6c05570
+
+Distribuição
+  Os 89 arquivos correspondem à lista de versionamento. Os dois nomes
+  acentuados estão em NFC com sinalizador UTF-8 no ZIP.
+  A extração com Python e ditto preservou os bytes de todos os membros.
+  Auditoria, suíte, gerador manual e compilação do Overleaf foram
+  executados a partir da distribuição extraída.
+  A inspeção de arquivos e metadados não encontrou caches, caminhos
+  pessoais, identificadores privados ou padrões de credenciais.
+
+Limites
+  A referência oficial tem constante fixa 43; a análise de fonte
+  conta 46, incluindo as três alocações da tupla dinâmica de saída.
+  A v3 tem validação estática e funcional local. Os tempos são do
+  Crédito 2 e não há medição da v3 ou de contadores microarquiteturais.
+  O arquivo para Overleaf foi verificado por compilação isolada local.
+  O estado Git externo ao Crédito 3 coincide com o início da tarefa.

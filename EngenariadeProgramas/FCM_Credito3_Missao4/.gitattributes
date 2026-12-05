@@ -1,0 +1,6 @@
+# Preservar os bytes atestados por SHA-256 e o diff em CRLF.
+/originais/** -text
+/src/FCM_PURO_v3.py -text
+/src/fcm_missao.py -text
+/documentacao/diff_baseline_missao.patch -text
+/experimentos/evidencias_credito2/** -text

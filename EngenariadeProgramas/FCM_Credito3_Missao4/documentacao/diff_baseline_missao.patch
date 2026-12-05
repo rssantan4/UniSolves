@@ -1,0 +1,52 @@
+diff --git a/src/FCM_PURO_v3.py b/src/fcm_missao.py
+copy from src/FCM_PURO_v3.py
+copy to src/fcm_missao.py
+--- a/src/FCM_PURO_v3.py
++++ b/src/fcm_missao.py
+@@ -79,15 +79,23 @@
+                 # A equipe 4 deverá ELIMINAR este laço `for c in range(canais):` 
+                 # e desdobrar as operações manualmente (num_0 += ..., num_1 += ...)
+                 # ====================================================================
+-                for c in range(canais):
+-                    numerador[c] += u_m * X[i][c]
++                numerador[0] += u_m * X[i][0]
++                numerador[1] += u_m * X[i][1]
++                numerador[2] += u_m * X[i][2]
+             
+             centroide_j = []
+-            for c in range(canais):
+-                if denominador == 0.0:
+-                    centroide_j.append(0.0)
+-                else:
+-                    centroide_j.append(numerador[c] / denominador)
++            if denominador == 0.0:
++                centroide_j.append(0.0)
++            else:
++                centroide_j.append(numerador[0] / denominador)
++            if denominador == 0.0:
++                centroide_j.append(0.0)
++            else:
++                centroide_j.append(numerador[1] / denominador)
++            if denominador == 0.0:
++                centroide_j.append(0.0)
++            else:
++                centroide_j.append(numerador[2] / denominador)
+             C.append(centroide_j)
+             
+         U_nova = []
+@@ -106,9 +114,12 @@
+             
+             for j in range(K):
+                 soma_quadrados = 0.0
+-                for c in range(canais):
+-                    diff = X[i][c] - C[j][c]
+-                    soma_quadrados += diff * diff
++                diff = X[i][0] - C[j][0]
++                soma_quadrados += diff * diff
++                diff = X[i][1] - C[j][1]
++                soma_quadrados += diff * diff
++                diff = X[i][2] - C[j][2]
++                soma_quadrados += diff * diff
+                 distancias[j] = soma_quadrados ** 0.5 
+                 
+                 # ====================================================================

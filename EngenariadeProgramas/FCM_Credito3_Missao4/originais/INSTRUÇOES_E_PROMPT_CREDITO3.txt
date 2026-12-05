@@ -1,0 +1,83 @@
+================================================================================
+DESAFIO DE AUTOMAÇÃO (CRÉDITO 3) — CONSTRUINDO SEU AUDITOR F.O.C.A. VIA LLM
+Disciplina: Engenharia de Programas (UNEB - DCET)
+Prof. Dr. Diego Gervasio Frias Suarez
+================================================================================
+
+INSTRUÇÕES PARA AS EQUIPES:
+1. Copiem o PROMPT GUIA abaixo e utilizem-no em uma IA Generativa (ChatGPT, Claude, Gemini, etc.) junto com o código do `FCM_PURO_v3.py` e o código modificado da sua Missão para construir o seu próprio script contador de primitivas via AST + SymPy.
+2. TRAVA DE HOMOLOGAÇÃO MANUAL (OBRIGATÓRIA NO RELATÓRIO): As IAs generativas frequentemente erram detalhes de contagem (como o teste extra de saída do laço `for` ou condicionais). Por isso, cada equipe deve auditar manualmente no relatório pelo menos 1 bloco interno (ex.: o laço `for c in range(canais):` ou `for k in range(K):`) demonstrando passo a passo que o script gerado pela IA bate exatamente com as regras manuais do Crédito 1.
+3. Depois de validarem os 5 coeficientes analíticos (theta, alpha0, beta0, gamma0, delta0), preencham o dicionário `COEF_MANUAIS` no script `gerador_graficos_credito3_alunos.py` (em anexo) para gerar a Tabela 3 e as Figuras 1, 2 e 3.
+
+-------------------- COPIE O PROMPT ABAIXO PARA A SUA IA --------------------
+
+Atue como um Engenheiro de Compiladores e especialista em Python. Preciso criar um script em Python que utilize os módulos nativos `ast` e `sympy` para auditar estaticamente o código-fonte do algoritmo Fuzzy C-Means (`FCM_PURO_v3.py` e a versão modificada da nossa equipe) e derivar simbolicamente o polinômio de custo temporal F.O.C.A.:
+
+f(n, K, I) = O(n, K, I) + C(n, K, I) + A(n, K, I)
+
+Onde os símbolos inteiros do SymPy são:
+- `n`: número de pixels (associado às variáveis `N`, `n`, `num_pixels`, `pixels_2d`, `X`)
+- `K`: número de clusters (associado a `K`, `k`, `num_clusters`, `K_clusters`)
+- `I`: número de iterações até a convergência (associado a `max_iter`, `I`, `iteracoes_max`)
+- Constantes inteiras fixas atribuídas no código (como `canais = 3`) devem ser resolvidas para seu valor inteiro literal (`3`).
+
+O analisador AST deve percorrer a árvore sintática da função principal linha a linha, mantendo uma pilha dos laços ativos (escopo) e aplicando estritamente as seguintes Regras Algébricas F.O.C.A. para acumular o vetor simbólico `[O, C, A]` (Operações aritméticas, Comparações e Alocações/Atribuições):
+
+1. GESTÃO ESTRUTURAL DE LAÇO (`ast.For`):
+Para qualquer laço `for` com limite de repetições `L` (simbólico ou inteiro) cujo corpo interno tenha custo vetorial acumulado `B = [O_b, C_b, A_b]`:
+- Inicialização do iterador (`g_1`): `[0, 0, 2]` (2 alocações).
+- Controle por repetição + 1 teste final de saída (`g_r`): executa `(L + 1)` vezes o vetor `[1, 1, 4]` (1 operação, 1 comparação e 4 alocações).
+- Fórmula fechada recursiva do laço (bottom-up):
+  O_laco = (L + 1)*1 + L * O_b
+  C_laco = (L + 1)*1 + L * C_b
+  A_laco = 2 + (L + 1)*4 + L * A_b
+
+2. REGRAS DE INSTRUÇÕES E EXPRESSÕES INTERNAS:
+- Atribuição simples (`x = expr` ou `x[i] = expr`): `1A + custo(expr) + custo(indice)`.
+- Desempacotamento em tupla (`a, b = expr`): `k*A + custo(expr)`, onde `k` é o número de variáveis no alvo.
+- Atribuição aumentada (`x += expr`): `1O + 1A + custo(expr) + custo(indice)`.
+- Operações binárias (`+`, `-`, `*`, `/`, `//`, `**`, `%`, `>>`, `<<`, `&`, `|`) e unárias em variáveis (`-x`): `1O` cada + custo dos operandos. Literais negativos constantes (ex.: `-1.0`) têm custo `[0, 0, 0]`.
+- Caso especial de inicialização vetorial por replicação (`[0.0] * L`): contabilizar apenas `1O` da multiplicação + custo de `L` (e `1A` da atribuição à variável).
+- Comparações (`==`, `!=`, `<`, `>`, `<=`, `>=`) e operadores booleanos: `1C` por operador de comparação + custo dos operandos.
+- Condicional (`if` / `else` e expressão ternária `a if cond else b`): no pior caso assintótico, somar `custo(cond) + max(custo(body), custo(orelse))`.
+- Cláusula de guarda com parada prematura (`if cond: break` sem `else`): no pior caso sem disparo da poda, contabilizar apenas o teste da condição `custo(cond)` naquela linha, prosseguindo a contagem normal do restante do laço.
+- Alocações de estruturas e chamadas de funções nativas:
+  * Lista vazia `[]` ou literal de lista puramente constante (ex.: `paleta_cores`): `[0, 0, 0]` na expressão (conta apenas `1A` da variável que a recebe).
+  * Lista dinâmica não vazia `[e1, e2, ..., ek]` (ex.: `[float(p[0]), float(p[1]), float(p[2])]`): `(k + 1)` alocações (`A`) + soma dos custos dos elementos `e_i`.
+  * Tupla dinâmica não vazia `(e1, e2, ..., ek)` (ex.: `(cor[0], cor[1], cor[2])`): `k` alocações (`A`) + soma dos custos dos elementos `e_i`.
+  * Chamada `.append(arg)`: `1A + custo(arg)`.
+  * Chamada `.putdata(arg)`: `1A`.
+  * Chamada `random.random()`: `1O + 1A`.
+  * Conversão `float(x)` ou `int(x)`: `1O + custo(x)`.
+  * Função `abs(x)`: `1O + 1C + custo(x)`.
+  * Ignorar chamadas de I/O e metadados de bancada (`print`, `len`, `list`, `Image.new`, `img.getdata`).
+
+3. CLASSIFICAÇÃO EM ESCOPOS E SAÍDA NO TERMINAL:
+- Separe os blocos da função em:
+  * GRUPO A (Executado 1 única vez — fora do laço `for iteracao in range(max_iter):`): subtotais independentes de `I`.
+  * GRUPO B (Executado `I` vezes — o laço `for iteracao in range(max_iter):` e todo o seu interior): subtotais dependentes de `I`.
+- Exiba no terminal:
+  a) Uma tabela de auditoria linha a linha contendo: `Linha | Escopo de Laços Ativo | Vetor Local [O, C, A] | Código Python`.
+  b) Os polinômios expandidos e coletados de `O(n, K, I)`, `C(n, K, I)`, `A(n, K, I)` e `f(n, K, I) = O + C + A`.
+  c) O confronto algébrico `Delta_f = f_Missao(n, K, I) - f_Baseline(n, K, I)`, destacando exatamente em quais monômios e primitivas `[Delta_O, Delta_C, Delta_A]` a missão da equipe alterou o custo teórico.
+
+4. INTERFACE DE ENTRADA E EXPORTAÇÃO OBRIGATÓRIA DE ARQUIVOS DE AUDITORIA:
+- O script NÃO deve conter o código do FCM colado dentro dele; ele deve ler os arquivos `.py` externos via `argparse` (`--base` com padrão `"FCM_PURO_v3.py"` e `--missao` com padrão `"fcm_missao.py"`).
+- Ao final da execução, o script deve salvar automaticamente no diretório atual dois arquivos para entrega e auditoria do professor:
+  1) `auditoria_foca_log.txt`: contendo a cópia exata de toda a tabela linha a linha, os subtotais dos Grupos A e B, os polinômios expandidos e o cálculo de `Delta_f`.
+  2) `foca_audit_resultado.json`: um arquivo JSON válido com a estrutura exata abaixo (compatível com o script `gerador_graficos_credito3_alunos.py`):
+     {
+       "arquivo_base": "<nome_arquivo_base>",
+       "arquivo_auditado": "<nome_arquivo_missao>",
+       "polinomio_f_base": "<expressao_sympy_string>",
+       "polinomio_f_missao": "<expressao_sympy_string>",
+       "delta_f": "<expressao_sympy_delta>",
+       "coeficientes_f": {
+         "theta_nK2": {"c_iter": <int>, "c_fixo": <int>},
+         "alpha0_nK": {"c_iter": <int>, "c_fixo": <int>},
+         "beta0_n":   {"c_iter": <int>, "c_fixo": <int>},
+         "gamma0_K":  {"c_iter": <int>, "c_fixo": <int>},
+         "delta0_1":  {"c_iter": <int>, "c_fixo": <int>}
+       }
+     }
+-----------------------------------------------------------------------------

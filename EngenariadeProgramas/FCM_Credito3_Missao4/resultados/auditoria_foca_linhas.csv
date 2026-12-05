@@ -1,0 +1,213 @@
+Implementação,Linha,Escopo de laços ativo,Grupo,Bloco,"Vetor local [O,C,A]",Frequência,"Contribuição [O,C,A]",Código Python,Nota
+Baseline,7,—,A,A0,"[0, 0, 0]",1,"[0, 0, 0]","    """"""",literal ou chamada excluída pela convenção
+Baseline,11,—,A,A0,"[0, 0, 2]",1,"[0, 0, 2]","    largura, altura = img.size",
+Baseline,14,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    pixels_2d = list(img.getdata()),
+Baseline,22,—,A,A1,"[0, 0, 1]",1,"[0, 0, 1]",    X = [],
+Baseline,23,—,A,A1,"[0, 0, 2]",1,"[0, 0, 2]",    for p in pixels_2d:,inicialização g1
+Baseline,23,—,A,A1,"[1, 1, 4]",n + 1,"[n + 1, n + 1, 4*n + 4]",    for p in pixels_2d:,controle gr com teste final
+Baseline,24,p:n,A,A1,"[3, 0, 5]",n,"[3*n, 0, 5*n]","        X.append([float(p[0]), float(p[1]), float(p[2])])",
+Baseline,26,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    N = len(X),
+Baseline,27,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    canais = 3,
+Baseline,29,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    paleta_cores = [,
+Baseline,43,—,A,A2,"[0, 0, 1]",1,"[0, 0, 1]",    U = [],
+Baseline,44,—,A,A2,"[0, 0, 2]",1,"[0, 0, 2]",    for i in range(N):,inicialização g1
+Baseline,44,—,A,A2,"[1, 1, 4]",n + 1,"[n + 1, n + 1, 4*n + 4]",    for i in range(N):,controle gr com teste final
+Baseline,45,i:n,A,A2,"[0, 0, 1]",n,"[0, 0, n]",        linha = [],
+Baseline,46,i:n,A,A2,"[0, 0, 1]",n,"[0, 0, n]",        soma_linha = 0.0,
+Baseline,47,i:n,A,A2,"[0, 0, 2]",n,"[0, 0, 2*n]",        for j in range(K):,inicialização g1
+Baseline,47,i:n,A,A2,"[1, 1, 4]",K*n + n,"[K*n + n, K*n + n, 4*K*n + 4*n]",        for j in range(K):,controle gr com teste final
+Baseline,48,i:n > j:K,A,A2,"[1, 0, 2]",K*n,"[K*n, 0, 2*K*n]",            val = random.random(),
+Baseline,49,i:n > j:K,A,A2,"[0, 0, 1]",K*n,"[0, 0, K*n]",            linha.append(val),
+Baseline,50,i:n > j:K,A,A2,"[1, 0, 1]",K*n,"[K*n, 0, K*n]",            soma_linha += val,
+Baseline,52,i:n,A,A2,"[0, 0, 2]",n,"[0, 0, 2*n]",        for j in range(K):,inicialização g1
+Baseline,52,i:n,A,A2,"[1, 1, 4]",K*n + n,"[K*n + n, K*n + n, 4*K*n + 4*n]",        for j in range(K):,controle gr com teste final
+Baseline,53,i:n > j:K,A,A2,"[0, 1, 0]",K*n,"[0, K*n, 0]",            if soma_linha == 0.0:,maior f local; ramo do if
+Baseline,54,i:n > j:K,A,A2,"[1, 0, 1]",K*n,"[K*n, 0, K*n]",                linha[j] = 1.0 / K,
+Baseline,56,i:n > j:K,A,A2,"[1, 0, 1]",0,"[0, 0, 0]",                linha[j] = linha[j] / soma_linha,ramo excluído
+Baseline,57,i:n,A,A2,"[0, 0, 1]",n,"[0, 0, n]",        U.append(linha),
+Baseline,60,—,B,B0,"[0, 0, 2]",1,"[0, 0, 2]",    for iteracao in range(max_iter):,inicialização g1
+Baseline,60,—,B,B0,"[1, 1, 4]",I + 1,"[I + 1, I + 1, 4*I + 4]",    for iteracao in range(max_iter):,controle gr com teste final
+Baseline,68,iteracao:I,B,B1,"[0, 0, 1]",I,"[0, 0, I]",        C = [],
+Baseline,69,iteracao:I,B,B1,"[0, 0, 2]",I,"[0, 0, 2*I]",        for j in range(K):,inicialização g1
+Baseline,69,iteracao:I,B,B1,"[1, 1, 4]",I*K + I,"[I*K + I, I*K + I, 4*I*K + 4*I]",        for j in range(K):,controle gr com teste final
+Baseline,70,iteracao:I > j:K,B,B1,"[1, 0, 1]",I*K,"[I*K, 0, I*K]",            numerador = [0.0] * canais,
+Baseline,71,iteracao:I > j:K,B,B1,"[0, 0, 1]",I*K,"[0, 0, I*K]",            denominador = 0.0,
+Baseline,73,iteracao:I > j:K,B,B1,"[0, 0, 2]",I*K,"[0, 0, 2*I*K]",            for i in range(N):,inicialização g1
+Baseline,73,iteracao:I > j:K,B,B1,"[1, 1, 4]",I*K*n + I*K,"[I*K*n + I*K, I*K*n + I*K, 4*I*K*n + 4*I*K]",            for i in range(N):,controle gr com teste final
+Baseline,74,iteracao:I > j:K > i:n,B,B1,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                u_m = U[i][j] ** m,
+Baseline,75,iteracao:I > j:K > i:n,B,B1,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                denominador += u_m,
+Baseline,82,iteracao:I > j:K > i:n,B,B1,"[0, 0, 2]",I*K*n,"[0, 0, 2*I*K*n]",                for c in range(canais):,inicialização g1
+Baseline,82,iteracao:I > j:K > i:n,B,B1,"[1, 1, 4]",4*I*K*n,"[4*I*K*n, 4*I*K*n, 16*I*K*n]",                for c in range(canais):,controle gr com teste final
+Baseline,83,iteracao:I > j:K > i:n > c:3,B,B1,"[2, 0, 1]",3*I*K*n,"[6*I*K*n, 0, 3*I*K*n]",                    numerador[c] += u_m * X[i][c],
+Baseline,85,iteracao:I > j:K,B,B1,"[0, 0, 1]",I*K,"[0, 0, I*K]",            centroide_j = [],
+Baseline,86,iteracao:I > j:K,B,B1,"[0, 0, 2]",I*K,"[0, 0, 2*I*K]",            for c in range(canais):,inicialização g1
+Baseline,86,iteracao:I > j:K,B,B1,"[1, 1, 4]",4*I*K,"[4*I*K, 4*I*K, 16*I*K]",            for c in range(canais):,controle gr com teste final
+Baseline,87,iteracao:I > j:K > c:3,B,B1,"[0, 1, 0]",3*I*K,"[0, 3*I*K, 0]",                if denominador == 0.0:,maior f local; ramo do else
+Baseline,88,iteracao:I > j:K > c:3,B,B1,"[0, 0, 1]",0,"[0, 0, 0]",                    centroide_j.append(0.0),ramo excluído
+Baseline,90,iteracao:I > j:K > c:3,B,B1,"[1, 0, 1]",3*I*K,"[3*I*K, 0, 3*I*K]",                    centroide_j.append(numerador[c] / denominador),
+Baseline,91,iteracao:I > j:K,B,B1,"[0, 0, 1]",I*K,"[0, 0, I*K]",            C.append(centroide_j),
+Baseline,93,iteracao:I,B,B2,"[0, 0, 1]",I,"[0, 0, I]",        U_nova = [],
+Baseline,94,iteracao:I,B,B2,"[0, 0, 1]",I,"[0, 0, I]",        max_diff = 0.0,
+Baseline,103,iteracao:I,B,B2,"[0, 0, 2]",I,"[0, 0, 2*I]",        for i in range(N):,inicialização g1
+Baseline,103,iteracao:I,B,B2,"[1, 1, 4]",I*n + I,"[I*n + I, I*n + I, 4*I*n + 4*I]",        for i in range(N):,controle gr com teste final
+Baseline,104,iteracao:I > i:n,B,B2,"[1, 0, 1]",I*n,"[I*n, 0, I*n]",            linha_nova = [0.0] * K,
+Baseline,105,iteracao:I > i:n,B,B2,"[1, 0, 1]",I*n,"[I*n, 0, I*n]",            distancias = [0.0] * K,
+Baseline,107,iteracao:I > i:n,B,B2,"[0, 0, 2]",I*n,"[0, 0, 2*I*n]",            for j in range(K):,inicialização g1
+Baseline,107,iteracao:I > i:n,B,B2,"[1, 1, 4]",I*K*n + I*n,"[I*K*n + I*n, I*K*n + I*n, 4*I*K*n + 4*I*n]",            for j in range(K):,controle gr com teste final
+Baseline,108,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",I*K*n,"[0, 0, I*K*n]",                soma_quadrados = 0.0,
+Baseline,109,iteracao:I > i:n > j:K,B,B2,"[0, 0, 2]",I*K*n,"[0, 0, 2*I*K*n]",                for c in range(canais):,inicialização g1
+Baseline,109,iteracao:I > i:n > j:K,B,B2,"[1, 1, 4]",4*I*K*n,"[4*I*K*n, 4*I*K*n, 16*I*K*n]",                for c in range(canais):,controle gr com teste final
+Baseline,110,iteracao:I > i:n > j:K > c:3,B,B2,"[1, 0, 1]",3*I*K*n,"[3*I*K*n, 0, 3*I*K*n]",                    diff = X[i][c] - C[j][c],
+Baseline,111,iteracao:I > i:n > j:K > c:3,B,B2,"[2, 0, 1]",3*I*K*n,"[6*I*K*n, 0, 3*I*K*n]",                    soma_quadrados += diff * diff,
+Baseline,112,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                distancias[j] = soma_quadrados ** 0.5,
+Baseline,120,iteracao:I > i:n,B,B2,"[0, 0, 2]",I*n,"[0, 0, 2*I*n]",            for j in range(K):,inicialização g1
+Baseline,120,iteracao:I > i:n,B,B2,"[1, 1, 4]",I*K*n + I*n,"[I*K*n + I*n, I*K*n + I*n, 4*I*K*n + 4*I*n]",            for j in range(K):,controle gr com teste final
+Baseline,121,iteracao:I > i:n > j:K,B,B2,"[0, 1, 0]",I*K*n,"[0, I*K*n, 0]",                if distancias[j] == 0.0:,guarda sem disparo; ramo com break fora do regime completo
+Baseline,122,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",0,"[0, 0, 0]",                    linha_nova[j] = 1.0,ramo excluído
+Baseline,123,iteracao:I > i:n > j:K,B,B2,"[0, 0, 2]",0,"[0, 0, 0]",                    for k in range(K):,ramo excluído (inicialização g1)
+Baseline,123,iteracao:I > i:n > j:K,B,B2,"[1, 1, 4]",0,"[0, 0, 0]",                    for k in range(K):,ramo excluído (controle gr com teste final)
+Baseline,124,iteracao:I > i:n > j:K > k:K,B,B2,"[0, 1, 0]",0,"[0, 0, 0]",                        if k != j:,ramo excluído (maior f local; ramo do if)
+Baseline,125,iteracao:I > i:n > j:K > k:K,B,B2,"[0, 0, 1]",0,"[0, 0, 0]",                            linha_nova[k] = 0.0,ramo excluído
+Baseline,126,iteracao:I > i:n > j:K,B,B2,"[0, 0, 0]",0,"[0, 0, 0]",                    break,ramo excluído (transferência de controle)
+Baseline,128,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",I*K*n,"[0, 0, I*K*n]",                soma_dist = 0.0,
+Baseline,129,iteracao:I > i:n > j:K,B,B2,"[0, 0, 2]",I*K*n,"[0, 0, 2*I*K*n]",                for k in range(K):,inicialização g1
+Baseline,129,iteracao:I > i:n > j:K,B,B2,"[1, 1, 4]",I*K**2*n + I*K*n,"[I*K**2*n + I*K*n, I*K**2*n + I*K*n, 4*I*K**2*n + 4*I*K*n]",                for k in range(K):,controle gr com teste final
+Baseline,130,iteracao:I > i:n > j:K > k:K,B,B2,"[0, 1, 1]",I*K**2*n,"[0, I*K**2*n, I*K**2*n]",                    d_k = distancias[k] if distancias[k] > 0.0 else 1e-10,
+Baseline,131,iteracao:I > i:n > j:K > k:K,B,B2,"[1, 0, 1]",I*K**2*n,"[I*K**2*n, 0, I*K**2*n]",                    razao = distancias[j] / d_k,
+Baseline,132,iteracao:I > i:n > j:K > k:K,B,B2,"[4, 0, 1]",I*K**2*n,"[4*I*K**2*n, 0, I*K**2*n]",                    soma_dist += razao ** (2.0 / (m - 1.0)),
+Baseline,134,iteracao:I > i:n > j:K,B,B2,"[1, 1, 1]",I*K*n,"[I*K*n, I*K*n, I*K*n]",                pertinencia = 1.0 / soma_dist if soma_dist > 0.0 else (1.0 / K),
+Baseline,135,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",I*K*n,"[0, 0, I*K*n]",                linha_nova[j] = pertinencia,
+Baseline,137,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                diff_u = pertinencia - U[i][j],
+Baseline,138,iteracao:I > i:n > j:K,B,B2,"[0, 1, 0]",I*K*n,"[0, I*K*n, 0]",                if diff_u < 0:,maior f local; ramo do if
+Baseline,139,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                    diff_u = -diff_u,
+Baseline,140,iteracao:I > i:n > j:K,B,B2,"[0, 1, 0]",I*K*n,"[0, I*K*n, 0]",                if diff_u > max_diff:,maior f local; ramo do if
+Baseline,141,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",I*K*n,"[0, 0, I*K*n]",                    max_diff = diff_u,
+Baseline,143,iteracao:I > i:n,B,B2,"[0, 0, 1]",I*n,"[0, 0, I*n]",            U_nova.append(linha_nova),
+Baseline,146,iteracao:I,B,B0,"[0, 0, 1]",I,"[0, 0, I]",        U = U_nova,
+Baseline,148,iteracao:I,B,B0,"[0, 1, 0]",I,"[0, I, 0]",        if max_diff < epsilon:,guarda sem disparo; ramo com break fora do regime completo
+Baseline,149,iteracao:I,B,B0,"[0, 0, 0]",0,"[0, 0, 0]","            print(f""-> Convergiu na iteração {iteracao}!"")",ramo excluído (literal ou chamada excluída pela convenção)
+Baseline,150,iteracao:I,B,B0,"[0, 0, 0]",0,"[0, 0, 0]",            break,ramo excluído (transferência de controle)
+Baseline,153,—,A,A3,"[0, 0, 1]",1,"[0, 0, 1]",    pixels_segmentados_lista = [],
+Baseline,154,—,A,A3,"[0, 0, 2]",1,"[0, 0, 2]",    for i in range(N):,inicialização g1
+Baseline,154,—,A,A3,"[1, 1, 4]",n + 1,"[n + 1, n + 1, 4*n + 4]",    for i in range(N):,controle gr com teste final
+Baseline,155,i:n,A,A3,"[0, 0, 1]",n,"[0, 0, n]",        maior_pertinencia = -1.0,
+Baseline,156,i:n,A,A3,"[0, 0, 1]",n,"[0, 0, n]",        cluster_vencedor = 0,
+Baseline,157,i:n,A,A3,"[0, 0, 2]",n,"[0, 0, 2*n]",        for j in range(K):,inicialização g1
+Baseline,157,i:n,A,A3,"[1, 1, 4]",K*n + n,"[K*n + n, K*n + n, 4*K*n + 4*n]",        for j in range(K):,controle gr com teste final
+Baseline,158,i:n > j:K,A,A3,"[0, 1, 0]",K*n,"[0, K*n, 0]",            if U[i][j] > maior_pertinencia:,maior f local; ramo do if
+Baseline,159,i:n > j:K,A,A3,"[0, 0, 1]",K*n,"[0, 0, K*n]",                maior_pertinencia = U[i][j],
+Baseline,160,i:n > j:K,A,A3,"[0, 0, 1]",K*n,"[0, 0, K*n]",                cluster_vencedor = j,
+Baseline,162,i:n,A,A3,"[1, 0, 1]",n,"[n, 0, n]",        cor = paleta_cores[cluster_vencedor % len(paleta_cores)],
+Baseline,163,i:n,A,A3,"[0, 0, 4]",n,"[0, 0, 4*n]","        pixels_segmentados_lista.append((cor[0], cor[1], cor[2]))",
+Baseline,166,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]","    imagem_final = Image.new(""RGB"", (largura, altura))",
+Baseline,167,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    imagem_final.putdata(pixels_segmentados_lista),
+Baseline,169,—,A,A0,"[0, 0, 3]",1,"[0, 0, 3]","    return C, U, imagem_final",avaliação da expressão de retorno
+Missão,7,—,A,A0,"[0, 0, 0]",1,"[0, 0, 0]","    """"""",literal ou chamada excluída pela convenção
+Missão,11,—,A,A0,"[0, 0, 2]",1,"[0, 0, 2]","    largura, altura = img.size",
+Missão,14,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    pixels_2d = list(img.getdata()),
+Missão,22,—,A,A1,"[0, 0, 1]",1,"[0, 0, 1]",    X = [],
+Missão,23,—,A,A1,"[0, 0, 2]",1,"[0, 0, 2]",    for p in pixels_2d:,inicialização g1
+Missão,23,—,A,A1,"[1, 1, 4]",n + 1,"[n + 1, n + 1, 4*n + 4]",    for p in pixels_2d:,controle gr com teste final
+Missão,24,p:n,A,A1,"[3, 0, 5]",n,"[3*n, 0, 5*n]","        X.append([float(p[0]), float(p[1]), float(p[2])])",
+Missão,26,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    N = len(X),
+Missão,27,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    canais = 3,
+Missão,29,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    paleta_cores = [,
+Missão,43,—,A,A2,"[0, 0, 1]",1,"[0, 0, 1]",    U = [],
+Missão,44,—,A,A2,"[0, 0, 2]",1,"[0, 0, 2]",    for i in range(N):,inicialização g1
+Missão,44,—,A,A2,"[1, 1, 4]",n + 1,"[n + 1, n + 1, 4*n + 4]",    for i in range(N):,controle gr com teste final
+Missão,45,i:n,A,A2,"[0, 0, 1]",n,"[0, 0, n]",        linha = [],
+Missão,46,i:n,A,A2,"[0, 0, 1]",n,"[0, 0, n]",        soma_linha = 0.0,
+Missão,47,i:n,A,A2,"[0, 0, 2]",n,"[0, 0, 2*n]",        for j in range(K):,inicialização g1
+Missão,47,i:n,A,A2,"[1, 1, 4]",K*n + n,"[K*n + n, K*n + n, 4*K*n + 4*n]",        for j in range(K):,controle gr com teste final
+Missão,48,i:n > j:K,A,A2,"[1, 0, 2]",K*n,"[K*n, 0, 2*K*n]",            val = random.random(),
+Missão,49,i:n > j:K,A,A2,"[0, 0, 1]",K*n,"[0, 0, K*n]",            linha.append(val),
+Missão,50,i:n > j:K,A,A2,"[1, 0, 1]",K*n,"[K*n, 0, K*n]",            soma_linha += val,
+Missão,52,i:n,A,A2,"[0, 0, 2]",n,"[0, 0, 2*n]",        for j in range(K):,inicialização g1
+Missão,52,i:n,A,A2,"[1, 1, 4]",K*n + n,"[K*n + n, K*n + n, 4*K*n + 4*n]",        for j in range(K):,controle gr com teste final
+Missão,53,i:n > j:K,A,A2,"[0, 1, 0]",K*n,"[0, K*n, 0]",            if soma_linha == 0.0:,maior f local; ramo do if
+Missão,54,i:n > j:K,A,A2,"[1, 0, 1]",K*n,"[K*n, 0, K*n]",                linha[j] = 1.0 / K,
+Missão,56,i:n > j:K,A,A2,"[1, 0, 1]",0,"[0, 0, 0]",                linha[j] = linha[j] / soma_linha,ramo excluído
+Missão,57,i:n,A,A2,"[0, 0, 1]",n,"[0, 0, n]",        U.append(linha),
+Missão,60,—,B,B0,"[0, 0, 2]",1,"[0, 0, 2]",    for iteracao in range(max_iter):,inicialização g1
+Missão,60,—,B,B0,"[1, 1, 4]",I + 1,"[I + 1, I + 1, 4*I + 4]",    for iteracao in range(max_iter):,controle gr com teste final
+Missão,68,iteracao:I,B,B1,"[0, 0, 1]",I,"[0, 0, I]",        C = [],
+Missão,69,iteracao:I,B,B1,"[0, 0, 2]",I,"[0, 0, 2*I]",        for j in range(K):,inicialização g1
+Missão,69,iteracao:I,B,B1,"[1, 1, 4]",I*K + I,"[I*K + I, I*K + I, 4*I*K + 4*I]",        for j in range(K):,controle gr com teste final
+Missão,70,iteracao:I > j:K,B,B1,"[1, 0, 1]",I*K,"[I*K, 0, I*K]",            numerador = [0.0] * canais,
+Missão,71,iteracao:I > j:K,B,B1,"[0, 0, 1]",I*K,"[0, 0, I*K]",            denominador = 0.0,
+Missão,73,iteracao:I > j:K,B,B1,"[0, 0, 2]",I*K,"[0, 0, 2*I*K]",            for i in range(N):,inicialização g1
+Missão,73,iteracao:I > j:K,B,B1,"[1, 1, 4]",I*K*n + I*K,"[I*K*n + I*K, I*K*n + I*K, 4*I*K*n + 4*I*K]",            for i in range(N):,controle gr com teste final
+Missão,74,iteracao:I > j:K > i:n,B,B1,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                u_m = U[i][j] ** m,
+Missão,75,iteracao:I > j:K > i:n,B,B1,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                denominador += u_m,
+Missão,82,iteracao:I > j:K > i:n,B,B1,"[2, 0, 1]",I*K*n,"[2*I*K*n, 0, I*K*n]",                numerador[0] += u_m * X[i][0],
+Missão,83,iteracao:I > j:K > i:n,B,B1,"[2, 0, 1]",I*K*n,"[2*I*K*n, 0, I*K*n]",                numerador[1] += u_m * X[i][1],
+Missão,84,iteracao:I > j:K > i:n,B,B1,"[2, 0, 1]",I*K*n,"[2*I*K*n, 0, I*K*n]",                numerador[2] += u_m * X[i][2],
+Missão,86,iteracao:I > j:K,B,B1,"[0, 0, 1]",I*K,"[0, 0, I*K]",            centroide_j = [],
+Missão,87,iteracao:I > j:K,B,B1,"[0, 1, 0]",I*K,"[0, I*K, 0]",            if denominador == 0.0:,maior f local; ramo do else
+Missão,88,iteracao:I > j:K,B,B1,"[0, 0, 1]",0,"[0, 0, 0]",                centroide_j.append(0.0),ramo excluído
+Missão,90,iteracao:I > j:K,B,B1,"[1, 0, 1]",I*K,"[I*K, 0, I*K]",                centroide_j.append(numerador[0] / denominador),
+Missão,91,iteracao:I > j:K,B,B1,"[0, 1, 0]",I*K,"[0, I*K, 0]",            if denominador == 0.0:,maior f local; ramo do else
+Missão,92,iteracao:I > j:K,B,B1,"[0, 0, 1]",0,"[0, 0, 0]",                centroide_j.append(0.0),ramo excluído
+Missão,94,iteracao:I > j:K,B,B1,"[1, 0, 1]",I*K,"[I*K, 0, I*K]",                centroide_j.append(numerador[1] / denominador),
+Missão,95,iteracao:I > j:K,B,B1,"[0, 1, 0]",I*K,"[0, I*K, 0]",            if denominador == 0.0:,maior f local; ramo do else
+Missão,96,iteracao:I > j:K,B,B1,"[0, 0, 1]",0,"[0, 0, 0]",                centroide_j.append(0.0),ramo excluído
+Missão,98,iteracao:I > j:K,B,B1,"[1, 0, 1]",I*K,"[I*K, 0, I*K]",                centroide_j.append(numerador[2] / denominador),
+Missão,99,iteracao:I > j:K,B,B1,"[0, 0, 1]",I*K,"[0, 0, I*K]",            C.append(centroide_j),
+Missão,101,iteracao:I,B,B2,"[0, 0, 1]",I,"[0, 0, I]",        U_nova = [],
+Missão,102,iteracao:I,B,B2,"[0, 0, 1]",I,"[0, 0, I]",        max_diff = 0.0,
+Missão,111,iteracao:I,B,B2,"[0, 0, 2]",I,"[0, 0, 2*I]",        for i in range(N):,inicialização g1
+Missão,111,iteracao:I,B,B2,"[1, 1, 4]",I*n + I,"[I*n + I, I*n + I, 4*I*n + 4*I]",        for i in range(N):,controle gr com teste final
+Missão,112,iteracao:I > i:n,B,B2,"[1, 0, 1]",I*n,"[I*n, 0, I*n]",            linha_nova = [0.0] * K,
+Missão,113,iteracao:I > i:n,B,B2,"[1, 0, 1]",I*n,"[I*n, 0, I*n]",            distancias = [0.0] * K,
+Missão,115,iteracao:I > i:n,B,B2,"[0, 0, 2]",I*n,"[0, 0, 2*I*n]",            for j in range(K):,inicialização g1
+Missão,115,iteracao:I > i:n,B,B2,"[1, 1, 4]",I*K*n + I*n,"[I*K*n + I*n, I*K*n + I*n, 4*I*K*n + 4*I*n]",            for j in range(K):,controle gr com teste final
+Missão,116,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",I*K*n,"[0, 0, I*K*n]",                soma_quadrados = 0.0,
+Missão,117,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                diff = X[i][0] - C[j][0],
+Missão,118,iteracao:I > i:n > j:K,B,B2,"[2, 0, 1]",I*K*n,"[2*I*K*n, 0, I*K*n]",                soma_quadrados += diff * diff,
+Missão,119,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                diff = X[i][1] - C[j][1],
+Missão,120,iteracao:I > i:n > j:K,B,B2,"[2, 0, 1]",I*K*n,"[2*I*K*n, 0, I*K*n]",                soma_quadrados += diff * diff,
+Missão,121,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                diff = X[i][2] - C[j][2],
+Missão,122,iteracao:I > i:n > j:K,B,B2,"[2, 0, 1]",I*K*n,"[2*I*K*n, 0, I*K*n]",                soma_quadrados += diff * diff,
+Missão,123,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                distancias[j] = soma_quadrados ** 0.5,
+Missão,131,iteracao:I > i:n,B,B2,"[0, 0, 2]",I*n,"[0, 0, 2*I*n]",            for j in range(K):,inicialização g1
+Missão,131,iteracao:I > i:n,B,B2,"[1, 1, 4]",I*K*n + I*n,"[I*K*n + I*n, I*K*n + I*n, 4*I*K*n + 4*I*n]",            for j in range(K):,controle gr com teste final
+Missão,132,iteracao:I > i:n > j:K,B,B2,"[0, 1, 0]",I*K*n,"[0, I*K*n, 0]",                if distancias[j] == 0.0:,guarda sem disparo; ramo com break fora do regime completo
+Missão,133,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",0,"[0, 0, 0]",                    linha_nova[j] = 1.0,ramo excluído
+Missão,134,iteracao:I > i:n > j:K,B,B2,"[0, 0, 2]",0,"[0, 0, 0]",                    for k in range(K):,ramo excluído (inicialização g1)
+Missão,134,iteracao:I > i:n > j:K,B,B2,"[1, 1, 4]",0,"[0, 0, 0]",                    for k in range(K):,ramo excluído (controle gr com teste final)
+Missão,135,iteracao:I > i:n > j:K > k:K,B,B2,"[0, 1, 0]",0,"[0, 0, 0]",                        if k != j:,ramo excluído (maior f local; ramo do if)
+Missão,136,iteracao:I > i:n > j:K > k:K,B,B2,"[0, 0, 1]",0,"[0, 0, 0]",                            linha_nova[k] = 0.0,ramo excluído
+Missão,137,iteracao:I > i:n > j:K,B,B2,"[0, 0, 0]",0,"[0, 0, 0]",                    break,ramo excluído (transferência de controle)
+Missão,139,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",I*K*n,"[0, 0, I*K*n]",                soma_dist = 0.0,
+Missão,140,iteracao:I > i:n > j:K,B,B2,"[0, 0, 2]",I*K*n,"[0, 0, 2*I*K*n]",                for k in range(K):,inicialização g1
+Missão,140,iteracao:I > i:n > j:K,B,B2,"[1, 1, 4]",I*K**2*n + I*K*n,"[I*K**2*n + I*K*n, I*K**2*n + I*K*n, 4*I*K**2*n + 4*I*K*n]",                for k in range(K):,controle gr com teste final
+Missão,141,iteracao:I > i:n > j:K > k:K,B,B2,"[0, 1, 1]",I*K**2*n,"[0, I*K**2*n, I*K**2*n]",                    d_k = distancias[k] if distancias[k] > 0.0 else 1e-10,
+Missão,142,iteracao:I > i:n > j:K > k:K,B,B2,"[1, 0, 1]",I*K**2*n,"[I*K**2*n, 0, I*K**2*n]",                    razao = distancias[j] / d_k,
+Missão,143,iteracao:I > i:n > j:K > k:K,B,B2,"[4, 0, 1]",I*K**2*n,"[4*I*K**2*n, 0, I*K**2*n]",                    soma_dist += razao ** (2.0 / (m - 1.0)),
+Missão,145,iteracao:I > i:n > j:K,B,B2,"[1, 1, 1]",I*K*n,"[I*K*n, I*K*n, I*K*n]",                pertinencia = 1.0 / soma_dist if soma_dist > 0.0 else (1.0 / K),
+Missão,146,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",I*K*n,"[0, 0, I*K*n]",                linha_nova[j] = pertinencia,
+Missão,148,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                diff_u = pertinencia - U[i][j],
+Missão,149,iteracao:I > i:n > j:K,B,B2,"[0, 1, 0]",I*K*n,"[0, I*K*n, 0]",                if diff_u < 0:,maior f local; ramo do if
+Missão,150,iteracao:I > i:n > j:K,B,B2,"[1, 0, 1]",I*K*n,"[I*K*n, 0, I*K*n]",                    diff_u = -diff_u,
+Missão,151,iteracao:I > i:n > j:K,B,B2,"[0, 1, 0]",I*K*n,"[0, I*K*n, 0]",                if diff_u > max_diff:,maior f local; ramo do if
+Missão,152,iteracao:I > i:n > j:K,B,B2,"[0, 0, 1]",I*K*n,"[0, 0, I*K*n]",                    max_diff = diff_u,
+Missão,154,iteracao:I > i:n,B,B2,"[0, 0, 1]",I*n,"[0, 0, I*n]",            U_nova.append(linha_nova),
+Missão,157,iteracao:I,B,B0,"[0, 0, 1]",I,"[0, 0, I]",        U = U_nova,
+Missão,159,iteracao:I,B,B0,"[0, 1, 0]",I,"[0, I, 0]",        if max_diff < epsilon:,guarda sem disparo; ramo com break fora do regime completo
+Missão,160,iteracao:I,B,B0,"[0, 0, 0]",0,"[0, 0, 0]","            print(f""-> Convergiu na iteração {iteracao}!"")",ramo excluído (literal ou chamada excluída pela convenção)
+Missão,161,iteracao:I,B,B0,"[0, 0, 0]",0,"[0, 0, 0]",            break,ramo excluído (transferência de controle)
+Missão,164,—,A,A3,"[0, 0, 1]",1,"[0, 0, 1]",    pixels_segmentados_lista = [],
+Missão,165,—,A,A3,"[0, 0, 2]",1,"[0, 0, 2]",    for i in range(N):,inicialização g1
+Missão,165,—,A,A3,"[1, 1, 4]",n + 1,"[n + 1, n + 1, 4*n + 4]",    for i in range(N):,controle gr com teste final
+Missão,166,i:n,A,A3,"[0, 0, 1]",n,"[0, 0, n]",        maior_pertinencia = -1.0,
+Missão,167,i:n,A,A3,"[0, 0, 1]",n,"[0, 0, n]",        cluster_vencedor = 0,
+Missão,168,i:n,A,A3,"[0, 0, 2]",n,"[0, 0, 2*n]",        for j in range(K):,inicialização g1
+Missão,168,i:n,A,A3,"[1, 1, 4]",K*n + n,"[K*n + n, K*n + n, 4*K*n + 4*n]",        for j in range(K):,controle gr com teste final
+Missão,169,i:n > j:K,A,A3,"[0, 1, 0]",K*n,"[0, K*n, 0]",            if U[i][j] > maior_pertinencia:,maior f local; ramo do if
+Missão,170,i:n > j:K,A,A3,"[0, 0, 1]",K*n,"[0, 0, K*n]",                maior_pertinencia = U[i][j],
+Missão,171,i:n > j:K,A,A3,"[0, 0, 1]",K*n,"[0, 0, K*n]",                cluster_vencedor = j,
+Missão,173,i:n,A,A3,"[1, 0, 1]",n,"[n, 0, n]",        cor = paleta_cores[cluster_vencedor % len(paleta_cores)],
+Missão,174,i:n,A,A3,"[0, 0, 4]",n,"[0, 0, 4*n]","        pixels_segmentados_lista.append((cor[0], cor[1], cor[2]))",
+Missão,177,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]","    imagem_final = Image.new(""RGB"", (largura, altura))",
+Missão,178,—,A,A0,"[0, 0, 1]",1,"[0, 0, 1]",    imagem_final.putdata(pixels_segmentados_lista),
+Missão,180,—,A,A0,"[0, 0, 3]",1,"[0, 0, 3]","    return C, U, imagem_final",avaliação da expressão de retorno

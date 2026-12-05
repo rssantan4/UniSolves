@@ -1,0 +1,31 @@
+{
+  "commit": "97dd53c561566b3d6360d9b46ad83970c16221e5",
+  "diretorio_publicado": "EngenariadeProgramas/FCM_Credito2_Missao4/resultados/coleta_unificada_20261104_v2",
+  "arquivos": {
+    "protocolo.json": "e8ee3bfd6efa18d5a9569800efe4efdc307514bfdcba5d0ef84a616e6e197272",
+    "homologacao.json": "c3a49d0394ea2c9535e0837b163b2fd664749dec7b1dee633e1eb3d437135b8d",
+    "resumo_execucao.json": "045b654ac30e08eecdffcde5db5ab53a6a4a1abdf89c2e9830fc33b68d0e85d2",
+    "tempos_brutos.csv": "2490152efc1d24eebf1dd1713b77df277a6fc0529fecf4bfeed53f71ed7e3e0a",
+    "resultados_foca_aluno.csv": "7da4eac987171bf3846afb5ff86132df3a5f25abdb37824370782ca1edee1060",
+    "convergencia.csv": "10fd2d3647b2c2789416db80e17ebfd35bae72244bf4783d52c94c55288ced12",
+    "comparacao.csv": "e2f24fca2c257bcd03dd7c7a5d995780ee955437d65c5a612c39c8115b6e3f4b",
+    "imagem_01/convergencia.csv": "4b1c1f787386ba3368e09312c094bea274abcce555344a352f05def7d55275a3",
+    "imagem_01/baseline/ajuste.json": "668e8c376584c97e2917da38519b47e9340fed2e00437180eadc4b7c69d1bf43",
+    "imagem_01/unrolling/ajuste.json": "a7dbe3ba637e60469e4993ca72e2f8867173dca8319ece674186d8cc0130b983",
+    "imagem_02/convergencia.csv": "4b367ca083cf901ea5e1a8856c660fc38ae429f3bd6d4ad6a23c98700c33c73a",
+    "imagem_02/baseline/ajuste.json": "9f36828c0919495f595dc2a70433c87d8c394adb6d30bf4c93092f5ea54db3b7",
+    "imagem_02/unrolling/ajuste.json": "657748fa1aa9d5cec14d8961056cef58541aed9852cb0d7e7fc8f8c338a63f22",
+    "imagem_03/convergencia.csv": "890ff45cee3222b8a1390bd7198b563f86ba09adcf912971ef6db8c70a87952b",
+    "imagem_03/baseline/ajuste.json": "2ff4d2d71cb9f2332afe3e368658ceeecd08eb28069bff42a35f6b414191db4d",
+    "imagem_03/unrolling/ajuste.json": "148b2ae5ee859d48f1fa6d6ca971f77f2264f70e449fa571aacece46fda8a94b"
+  },
+  "fontes_historicas_consultadas": {
+    "fontes_bancada/experimentador.py": "0bba5e50f8e0ee5ba47a9772448547962bc65e00f14349ecb5aa1f216d4ba926",
+    "fontes_bancada/src/fcm_baseline.py": "c01d3da310f7f3f3757479718dddd227460ad474099d7ca9b88a274b1fe35060",
+    "fontes_bancada/src/fcm_unrolling.py": "26707d831d01006d46e6f31299f06040bbbea77c8a7caa6221c229e364d22d6f",
+    "fontes_bancada/experimentos/analise_professor.py": "ab8b2a837220d6357e5bc11a0f393ea06e14288c6c727c59f5ac1cc3277868f0",
+    "imagem_01/ambiente.json": "da9c2eb66f31031ad245c455f8e2ad009b357e05dde73fcd120d13e6e4ba39f4",
+    "imagem_02/ambiente.json": "2351b98b4e8e62e0ff31ef000cbbbbc3e03bc2d7b5cc1066efc5504bbebca8d3",
+    "imagem_03/ambiente.json": "2dc034fbe6deb4a9e0928c6b6b9f46604fa6c29c0e8fd3cb0001a70c0dcd1987"
+  }
+}
